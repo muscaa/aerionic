@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import {
     DM_Sans,
     DM_Mono,
-    Instrument_Serif,
-} from "next/font/google";
+    Instrument_Serif, Inter } from "next/font/google";
 import { cn } from "@shared/shadcn/utils";
 import { ClientLayout } from "@/components/providers";
+
+const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
 const dmSans = DM_Sans({
     subsets: ["latin"],
@@ -38,7 +39,7 @@ export default function RootLayout({
 }>) {
     return (
         <html
-            lang="en"
+            lang="en" className={cn("font-sans", inter.variable)}
         >
             <body
                 className={cn(`${dmSans.variable} ${dmMono.variable} ${instrumentSerif.variable} antialiased flex flex-col w-screen h-screen overflow-hidden`)}

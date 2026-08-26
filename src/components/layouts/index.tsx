@@ -1,7 +1,5 @@
-import { SidebarLayout } from "./sidebar";
 import {
     Navbar,
-    DashboardNavbar,
 } from "../navbar";
 import { NavbarLayout } from "./navbar";
 
@@ -17,25 +15,13 @@ export function BaseLayout(props: LayoutProps) {
     );
 }
 
-export { SidebarLayout, NavbarLayout }
+export { NavbarLayout }
 
 export function DefaultNavbarLayout(props: LayoutProps) {
     return (
         <NavbarLayout
             nav={(
                 <Navbar />
-            )}
-        >
-            {props.children}
-        </NavbarLayout>
-    );
-}
-
-export function DashboardNavbarLayout(props: LayoutProps) {
-    return (
-        <NavbarLayout
-            nav={(
-                <DashboardNavbar />
             )}
         >
             {props.children}
