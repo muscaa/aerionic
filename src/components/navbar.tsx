@@ -1,4 +1,6 @@
 import { cn } from "@shared/shadcn/utils";
+import { Logo } from "./logo";
+import { Link } from "./link";
 
 export interface NavbarRootProps {
     className?: string;
@@ -7,7 +9,7 @@ export interface NavbarRootProps {
 
 export function NavbarRoot(props: NavbarRootProps) {
     return (
-        <nav className={cn("relative flex flex-col justify-center items-center w-full h-16 bg-background border-b z-50 shrink-0", props.className)}>
+        <nav className={cn("relative flex flex-col justify-center items-center w-full h-18.5 bg-background border-b z-50 shrink-0", props.className)}>
             {props.children}
         </nav>
     );
@@ -20,7 +22,7 @@ export interface NavbarContentProps {
 
 export function NavbarContent(props: NavbarContentProps) {
     return (
-        <div className={cn("flex justify-between items-center max-w-5xl size-full", props.className)}>
+        <div className={cn("flex justify-between items-center max-w-6xl size-full", props.className)}>
             {props.children}
         </div>
     );
@@ -39,8 +41,11 @@ export function Navbar(props: NavbarProps) {
             <NavbarContent className={props.className}>
                 {
                     props.left ?? (
-                        // <LogoSmall />
-                        <></>
+                        <Logo
+                            render={(
+                                <Link to="/" />
+                            )}
+                        />
                     )
                 }
                 {
