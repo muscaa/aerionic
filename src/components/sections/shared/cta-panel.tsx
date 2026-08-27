@@ -19,7 +19,7 @@ export function CtaPanel({
     actions,
 }: CtaPanelProps) {
     return (
-        <Card variant="glow" className="py-10 lg:py-14">
+        <Card variant="glow-end" className="py-10 lg:py-14">
             <CardContent className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
                 <div className="grid gap-5">
                     <TextSpan variant="eyebrow" size="eyebrow" font="mono1">
