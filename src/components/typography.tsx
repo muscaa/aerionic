@@ -10,32 +10,26 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { Link, LinkProps } from "./link";
 
 export const textVariants = cva(
-    "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 border-transparent bg-clip-padding focus-visible:ring-[3px] aria-invalid:ring-[3px] [&_svg:not([class*='size-'])]:size-4 items-center transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none outline-none group/text",
+    "group/text items-center outline-none transition-colors duration-300 ease-brand focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_[data-icon=inline-end]]:transition-transform [&_[data-icon=inline-end]]:duration-300 [&_[data-icon=inline-end]]:ease-brand hover:[&_[data-icon=inline-end]]:translate-x-1",
     {
         variants: {
             variant: {
                 default: "",
                 foreground: "text-foreground",
                 "foreground-soft": "text-foreground-soft",
-                card: "text-card-foreground",
-                popover: "text-popover-foreground",
-                primary: "text-primary-foreground",
-                secondary: "text-secondary-foreground",
                 muted: "text-muted-foreground",
                 "muted-soft": "text-muted-foreground-soft",
                 accent: "text-accent-foreground",
-                informative: "text-informative",
+                primary: "text-primary-foreground",
+                color1: "text-color1",
                 success: "text-success",
                 warning: "text-warning",
                 destructive: "text-destructive",
-                color1: "text-color1",
-                "color1-dark": "text-color1-dark",
-                "color1-deep-dark": "text-color1-deep-dark",
-                color2: "text-color2",
-                color3: "text-color3",
-                color4: "text-color4",
-                link: "underline-offset-4 text-accent-foreground hover:underline font-medium",
-                ghost: "underline-offset-4 hover:underline hover:text-accent-foreground",
+                eyebrow: "flex items-center gap-3.5 text-accent-foreground before:h-px before:w-6.5 before:flex-none before:bg-primary before:content-['']",
+                "eyebrow-plain": "flex items-center gap-3.5 text-muted-foreground-soft before:h-px before:w-6.5 before:flex-none before:bg-border before:content-['']",
+                link: "text-accent-foreground hover:text-primary-hover",
+                ghost: "text-muted-foreground-soft hover:text-foreground",
+                underline: "text-accent-foreground underline underline-offset-4 hover:text-primary-hover",
             },
             size: {
                 default: "",
@@ -44,9 +38,10 @@ export const textVariants = cva(
                 h2: "text-h2 text-balance",
                 h3: "text-h3 text-balance",
                 h4: "text-h4 text-balance",
-                lead: "text-lead text-pretty",
+                lead: "text-lead max-w-[56ch] text-pretty",
                 body: "text-body",
                 sm: "text-sm",
+                eyebrow: "text-eyebrow",
                 label: "text-label",
                 xs: "text-xs",
             },
@@ -55,7 +50,8 @@ export const textVariants = cva(
                 sans: "font-sans",
                 mono1: "font-mono uppercase",
                 mono2: "font-mono",
-                heading1: "font-heading italic",
+                heading1: "font-heading uppercase",
+                heading2: "font-heading",
             },
         },
         defaultVariants: {
@@ -142,7 +138,7 @@ export function TextLink({
 export function TextH1({
     variant = "default",
     size = "h1",
-    font = "default",
+    font = "heading1",
     ...props
 }: Props) {
     return (
@@ -159,7 +155,7 @@ export function TextH1({
 export function TextH2({
     variant = "default",
     size = "h2",
-    font = "default",
+    font = "heading1",
     ...props
 }: Props) {
     return (
@@ -176,7 +172,7 @@ export function TextH2({
 export function TextH3({
     variant = "default",
     size = "h3",
-    font = "default",
+    font = "heading2",
     ...props
 }: Props) {
     return (
@@ -193,7 +189,7 @@ export function TextH3({
 export function TextH4({
     variant = "default",
     size = "h4",
-    font = "default",
+    font = "heading2",
     ...props
 }: Props) {
     return (

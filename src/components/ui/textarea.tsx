@@ -3,16 +3,16 @@ import * as React from "react"
 import { cn } from "@shared/shadcn/utils"
 
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return (
-    <textarea
-      data-slot="textarea"
-      className={cn(
-        "flex field-sizing-content min-h-16 w-full resize-none rounded-none border border-transparent border-b-input bg-transparent px-0 py-3 text-base transition-[color,border-color] outline-none placeholder:text-muted-foreground focus-visible:border-b-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-b-destructive md:text-sm dark:aria-invalid:border-b-destructive/50",
-        className
-      )}
-      {...props}
-    />
-  )
+    return (
+        <textarea
+            data-slot="textarea"
+            className={cn(
+                "flex field-sizing-content min-h-30 w-full resize-y rounded-none border border-input bg-input-background px-3.5 py-3 text-base leading-relaxed text-foreground transition-colors duration-300 ease-brand outline-none placeholder:text-muted-foreground-soft hover:border-input-hover focus-visible:border-primary focus-visible:bg-primary/8 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
+                className
+            )}
+            {...props}
+        />
+    )
 }
 
 export { Textarea }

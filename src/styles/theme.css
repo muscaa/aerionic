@@ -26,6 +26,8 @@
     --color-border: var(--border);
     --color-border-soft: var(--border-soft);
     --color-input: var(--input);
+    --color-input-hover: var(--input-hover);
+    --color-input-background: var(--input-background);
     --color-ring: var(--ring);
 
     --color-sidebar: var(--sidebar);
@@ -119,7 +121,9 @@
 
     --border: var(--hair);
     --border-soft: var(--hair-soft);
-    --input: var(--hair-strong);
+    --input: var(--hair);
+    --input-hover: var(--hair-strong);
+    --input-background: var(--field);
     --ring: var(--blue-hi);
 
     --sidebar: var(--card);
@@ -179,7 +183,8 @@
 
     --hair: rgba(125, 165, 225, 0.14); /* border */
     --hair-soft: rgba(125, 165, 225, 0.08); /* border soft */
-    --hair-strong: rgba(125, 165, 225, 0.30); /* input */
+    --hair-strong: rgba(125, 165, 225, 0.30); /* input hover */
+    --field: rgba(125, 165, 225, 0.045); /* input fill */
 
     --ink-hi: #DCE9FF; /* highlight / on-primary detail */
     --ink: #EAF0FA; /* foreground */
