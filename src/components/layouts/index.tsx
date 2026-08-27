@@ -1,3 +1,4 @@
+import { ArrowRightIcon } from "lucide-react";
 import { Link } from "../link";
 import {
     Navbar,
@@ -39,6 +40,7 @@ export function DefaultNavbarLayout(props: LayoutProps) {
                             render={(
                                 <Link to="/contact">
                                     Discuss your site
+                                    <ArrowRightIcon data-icon="inline-end" />
                                 </Link>
                             )}
                         />

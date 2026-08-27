@@ -98,8 +98,7 @@ export function ContactRail() {
                 <Button
                     variant="link"
                     className="w-fit"
-                    // Switch to `to` once src/app/partners exists and UrlRoute includes it.
-                    render={<Link href="/partners" />}
+                    render={<Link to="/partners" />}
                 >
                     See partner categories
                     <ArrowRightIcon data-icon="inline-end" />
