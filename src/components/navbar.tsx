@@ -9,7 +9,7 @@ export interface NavbarRootProps {
 
 export function NavbarRoot(props: NavbarRootProps) {
     return (
-        <nav className={cn("relative flex flex-col justify-center items-center w-full h-18.5 bg-background border-b z-50 shrink-0", props.className)}>
+        <nav className={cn("relative flex flex-col justify-center items-center w-full h-18.5 bg-background border-b border-border-soft z-50 shrink-0", props.className)}>
             {props.children}
         </nav>
     );
