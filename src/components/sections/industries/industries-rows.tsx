@@ -113,7 +113,7 @@ export function IndustriesRows() {
                         media={
                             <Plate
                                 diagram={industry.diagram}
-                                caption={industry.caption}
+                                // caption={industry.caption}
                             />
                         }
                         hideNumbers

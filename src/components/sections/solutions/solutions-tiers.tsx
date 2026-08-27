@@ -49,7 +49,7 @@ export function SolutionsTiers() {
                 visual={
                     <Plate
                         diagram={<CommandFlow />}
-                        caption="Cameras, alarms and sensors into one screen, written to the evidence store"
+                        // caption="Cameras, alarms and sensors into one screen, written to the evidence store"
                     />
                 }
             />
@@ -85,7 +85,7 @@ export function SolutionsTiers() {
                 visual={
                     <Plate
                         diagram={<CoordinatedResponse />}
-                        caption="Four ground units held at their posts around a confirmed threat"
+                        // caption="Four ground units held at their posts around a confirmed threat"
                     />
                 }
             />

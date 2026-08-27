@@ -19,9 +19,9 @@ export function ContactHeader() {
                     We&apos;ll come back with what the first 90 seconds of an incident
                     would look like on your site.
                 </TextP>
-                <TextP variant="muted-soft" size="label" font="mono1">
+                {/* <TextP variant="muted-soft" size="label" font="mono1">
                     Most enquiries answered within one working day
-                </TextP>
+                </TextP> */}
             </div>
         </header>
     );

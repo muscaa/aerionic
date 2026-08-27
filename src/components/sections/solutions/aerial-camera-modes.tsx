@@ -31,7 +31,7 @@ export function AerialCameraModes() {
             <Plate
                 diagram={<AerialHold tone={active.tone} />}
                 tone={active.tone}
-                caption={active.caption}
+                // caption={active.caption}
             />
             <ToggleGroup
                 aria-label="Camera mode"
