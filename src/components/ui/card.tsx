@@ -11,6 +11,7 @@ const cardVariants = cva(
                 default: "",
                 interactive:
                     "transition-colors duration-300 ease-brand hover:bg-secondary hover:ring-border",
+                glow: "relative isolate bg-linear-165 from-muted/95 to-card/95 ring-border before:pointer-events-none before:absolute before:-top-17.5 before:-left-17.5 before:-z-10 before:size-70 before:rounded-full before:bg-[radial-gradient(circle,var(--color1-background),transparent_66%)] before:content-['']",
             },
         },
         defaultVariants: {
