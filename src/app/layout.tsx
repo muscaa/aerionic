@@ -1,30 +1,25 @@
 import "@/styles/main.css";
 import type { Metadata } from "next";
 import {
-    DM_Sans,
-    DM_Mono,
-    Instrument_Serif, Inter } from "next/font/google";
+    Inter,
+    IBM_Plex_Mono,
+    Saira,
+} from "next/font/google";
 import { cn } from "@shared/shadcn/utils";
 import { ClientLayout } from "@/components/providers";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
-
-const dmSans = DM_Sans({
+const inter = Inter({
     subsets: ["latin"],
-    variable: "--font-dm-sans",
+    variable: "--font-inter",
 });
-
-const dmMono = DM_Mono({
-    weight: "400",
+const ibmPlexMono = IBM_Plex_Mono({
     subsets: ["latin"],
-    variable: "--font-dm-mono",
+    weight: ["400"],
+    variable: "--font-ibm-plex-mono",
 });
-
-const instrumentSerif = Instrument_Serif({
-    weight: "400",
+const saira = Saira({
     subsets: ["latin"],
-    variable: "--font-instrument-serif",
-    style: ["italic"],
+    variable: "--font-saira",
 });
 
 export const metadata: Metadata = {
@@ -38,11 +33,9 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html
-            lang="en" className={cn("font-sans", inter.variable)}
-        >
+        <html lang="en">
             <body
-                className={cn(`${dmSans.variable} ${dmMono.variable} ${instrumentSerif.variable} antialiased flex flex-col w-screen h-screen overflow-hidden`)}
+                className={cn(`${inter.variable} ${ibmPlexMono.variable} ${saira.variable} antialiased flex flex-col w-screen h-screen overflow-hidden`)}
             >
                 <ClientLayout>
                     {children}

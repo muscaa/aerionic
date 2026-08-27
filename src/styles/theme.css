@@ -56,9 +56,9 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
 
-    --font-sans: var(--font-inter, "Inter"), system-ui, -apple-system, sans-serif;
-    --font-mono: var(--font-ibm-plex-mono, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, monospace;
-    --font-heading: var(--font-saira, "Saira"), "Helvetica Neue", Arial, sans-serif;
+    --font-sans: var(--font-inter);
+    --font-mono: var(--font-ibm-plex-mono);
+    --font-heading: var(--font-saira);
 
     --color-color1: var(--color1);
     --color-color1-hi: var(--color1-hi);
