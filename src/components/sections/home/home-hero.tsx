@@ -45,10 +45,10 @@ export function HomeHero() {
 
             <div className="mx-auto w-full max-w-wrap px-6 lg:px-11">
                 <div className="grid max-w-[60ch] gap-6 [text-shadow:0_2px_22px_rgba(5,10,18,.75)]">
-                    <Badge className="animate-in fade-in slide-in-from-bottom-3 fill-mode-both w-fit delay-500 duration-700">
+                    {/* <Badge className="animate-in fade-in slide-in-from-bottom-3 fill-mode-both w-fit delay-500 duration-700">
                         <span className="size-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_0_4px_rgba(47,125,246,.14)]" />
                         Active aerial security
-                    </Badge>
+                    </Badge> */}
 
                     <TextH1
                         size="display"
@@ -91,14 +91,14 @@ export function HomeHero() {
                         </Button>
                     </div>
 
-                    <TextP
+                    {/* <TextP
                         variant="muted-soft"
                         size="label"
                         font="mono1"
                         className="animate-in fade-in fill-mode-both delay-1000 duration-700"
                     >
                         Deployed on logistics hubs · refineries · vehicle compounds
-                    </TextP>
+                    </TextP> */}
                 </div>
             </div>
         </section>

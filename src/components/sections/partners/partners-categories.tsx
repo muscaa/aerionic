@@ -92,6 +92,7 @@ export function PartnersCategories() {
                         icon={category.icon}
                         title={category.title}
                         body={category.body}
+                        hideNumbers
                     >
                         <TextSpan variant="muted-soft" size="label" font="mono1">
                             What we look for

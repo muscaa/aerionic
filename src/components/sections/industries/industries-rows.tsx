@@ -116,6 +116,7 @@ export function IndustriesRows() {
                                 caption={industry.caption}
                             />
                         }
+                        hideNumbers
                     >
                         <TextP variant="muted-soft" size="sm">
                             {industry.coverage}

@@ -13,6 +13,8 @@ export interface NumberedRowProps {
     action?: React.ReactNode;
     /** Optional leading visual; shifts the row to a four-column layout. */
     media?: React.ReactNode;
+    /** Optional for hiding the numbers, kinda defeats the purpose of this component, but useful for reusing shitty code easier */
+    hideNumbers?: boolean;
     /** Right-hand column: supporting copy, tags or a feature list. */
     children: React.ReactNode;
 }
@@ -28,15 +30,20 @@ export function NumberedRow({
     body,
     action,
     media,
+    hideNumbers,
     children,
 }: NumberedRowProps) {
     return (
         <article
             className={cn(
                 "group/row relative grid gap-5 border-b border-border-soft py-8 lg:gap-8",
-                media
-                    ? "lg:grid-cols-[2.5rem_minmax(0,17rem)_minmax(0,1fr)_minmax(0,1fr)]"
-                    : "lg:grid-cols-[3.5rem_minmax(0,0.95fr)_minmax(0,1.15fr)]"
+                media ?
+                    hideNumbers ?
+                        "lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,1fr)] lg:pl-2.5"
+                        : "lg:grid-cols-[2.5rem_minmax(0,17rem)_minmax(0,1fr)_minmax(0,1fr)]"
+                    : hideNumbers ?
+                        "lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] lg:pl-3.5"
+                        : "lg:grid-cols-[3.5rem_minmax(0,0.95fr)_minmax(0,1.15fr)]"
             )}
         >
             <span
@@ -44,14 +51,18 @@ export function NumberedRow({
                 className="pointer-events-none absolute inset-y-0 -inset-x-6 bg-linear-to-r from-primary/6 to-transparent to-55% opacity-0 transition-opacity duration-500 ease-brand group-hover/row:opacity-100 lg:-inset-x-11"
             />
 
-            <TextSpan
-                variant="muted-soft"
-                size="label"
-                font="mono2"
-                className="pt-1.5 transition-colors duration-500 group-hover/row:text-primary max-lg:hidden"
-            >
-                {String(index).padStart(2, "0")}
-            </TextSpan>
+            {
+                !hideNumbers && (
+                    <TextSpan
+                        variant="muted-soft"
+                        size="label"
+                        font="mono2"
+                        className="pt-1.5 transition-colors duration-500 group-hover/row:text-primary max-lg:hidden"
+                    >
+                        {String(index).padStart(2, "0")}
+                    </TextSpan>
+                )
+            }
 
             {media}
 
