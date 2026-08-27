@@ -1,4 +1,4 @@
-import type { AppRoutes, AppRouteHandlerRoutes } from "../../../.next/dev/types/routes";
+import type { AppRoutes, AppRouteHandlerRoutes } from "../../../.next/types/routes";
 import { redirect as nextRedirect } from "next/navigation";
 
 type UrlRoutes<T extends string> =
