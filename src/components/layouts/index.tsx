@@ -26,14 +26,6 @@ export function DefaultNavbarLayout(props: LayoutProps) {
         <NavbarLayout
             nav={(
                 <Navbar
-                    middle={(
-                        <div className="flex items-center gap-8">
-                            <TextLink to="/" variant="ghost" size="eyebrow" font="mono1">Overview</TextLink>
-                            <TextLink to="/solutions" variant="ghost" size="eyebrow" font="mono1">Solutions</TextLink>
-                            <TextLink to="/industries" variant="ghost" size="eyebrow" font="mono1">Industries</TextLink>
-                            <TextLink to="/partners" variant="ghost" size="eyebrow" font="mono1">Partners</TextLink>
-                        </div>
-                    )}
                     right={(
                         <Button
                             size="lg"

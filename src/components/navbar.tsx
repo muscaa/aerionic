@@ -1,6 +1,7 @@
 import { cn } from "@shared/shadcn/utils";
 import { Logo } from "./logo";
 import { Link } from "./link";
+import { TextLink } from "./typography";
 
 export interface NavbarRootProps {
     className?: string;
@@ -50,7 +51,12 @@ export function Navbar(props: NavbarProps) {
                 }
                 {
                     props.middle ?? (
-                        <div />
+                        <div className="flex items-center gap-8">
+                            <TextLink to="/" variant="ghost" size="eyebrow" font="mono1">Overview</TextLink>
+                            <TextLink to="/solutions" variant="ghost" size="eyebrow" font="mono1">Solutions</TextLink>
+                            <TextLink to="/industries" variant="ghost" size="eyebrow" font="mono1">Industries</TextLink>
+                            <TextLink to="/partners" variant="ghost" size="eyebrow" font="mono1">Partners</TextLink>
+                        </div>
                     )
                 }
                 {
