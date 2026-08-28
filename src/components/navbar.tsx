@@ -1,7 +1,29 @@
+"use client";
+
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { ArrowRightIcon } from "lucide-react";
+
 import { cn } from "@shared/shadcn/utils";
 import { Logo } from "./logo";
 import { Link } from "./link";
 import { TextLink } from "./typography";
+import { Button } from "./ui/button";
+
+/** Shared by the desktop row and the collapsing panel, so they can't drift. */
+export const NAV_LINKS = [
+    { label: "Overview", to: "/" },
+    { label: "Solutions", to: "/solutions" },
+    { label: "Industries", to: "/industries" },
+    { label: "Partners", to: "/partners" },
+] as const;
+
+const MENU_ID = "navbar-menu";
+
+function useIsActive() {
+    const pathname = usePathname();
+    return (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+}
 
 export interface NavbarRootProps {
     className?: string;
@@ -10,7 +32,7 @@ export interface NavbarRootProps {
 
 export function NavbarRoot(props: NavbarRootProps) {
     return (
-        <nav className={cn("relative flex flex-col justify-center items-center w-full h-18.5 bg-background border-b border-border-soft z-50 shrink-0", props.className)}>
+        <nav className={cn("relative flex flex-col justify-center items-center w-full h-18.5 bg-background/80 supports-backdrop-filter:backdrop-blur-md border-b border-border-soft z-50 shrink-0", props.className)}>
             {props.children}
         </nav>
     );
@@ -23,8 +45,105 @@ export interface NavbarContentProps {
 
 export function NavbarContent(props: NavbarContentProps) {
     return (
-        <div className={cn("flex justify-between items-center max-w-6xl size-full", props.className)}>
+        <div className={cn("flex justify-between items-center gap-4 w-full max-w-wrap px-6 lg:px-11 size-full", props.className)}>
             {props.children}
+        </div>
+    );
+}
+
+/** Horizontal links; the panel below takes over under `lg`. */
+function NavbarLinks() {
+    const isActive = useIsActive();
+
+    return (
+        <div className="flex items-center gap-8">
+            {NAV_LINKS.map((link) => (
+                <TextLink
+                    key={link.to}
+                    to={link.to}
+                    variant="ghost"
+                    size="eyebrow"
+                    font="mono1"
+                    className={cn(
+                        "relative py-2",
+                        isActive(link.to) &&
+                            "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-primary"
+                    )}
+                >
+                    {link.label}
+                </TextLink>
+            ))}
+        </div>
+    );
+}
+
+/** The source's `.burger`: a 40px bordered square holding three hairlines. */
+function BurgerButton({
+    open,
+    onToggle,
+}: {
+    open: boolean;
+    onToggle: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls={MENU_ID}
+            onClick={onToggle}
+            className="grid size-10 place-items-center border border-border bg-foreground/[0.015] transition-colors duration-300 ease-brand hover:border-input-hover lg:hidden"
+        >
+            <span
+                aria-hidden="true"
+                className="relative block h-px w-4 bg-foreground before:absolute before:left-0 before:-top-1.5 before:h-px before:w-4 before:bg-foreground before:content-[''] after:absolute after:left-0 after:top-1.5 after:h-px after:w-4 after:bg-foreground after:content-['']"
+            />
+        </button>
+    );
+}
+
+/**
+ * The source's mobile `.nav__links`: a panel pinned under the bar that animates
+ * its own max-height open. Not a dialog — no overlay, no focus trap, and the
+ * page behind it stays exactly where it was.
+ */
+function NavbarMenuPanel({
+    open,
+    onNavigate,
+}: {
+    open: boolean;
+    onNavigate: () => void;
+}) {
+    const isActive = useIsActive();
+
+    return (
+        <div
+            id={MENU_ID}
+            inert={!open}
+            className={cn(
+                "absolute inset-x-0 top-full overflow-hidden bg-card transition-[max-height] duration-400 ease-brand lg:hidden",
+                open ? "max-h-96 border-b border-border" : "max-h-0"
+            )}
+        >
+            <div className="flex flex-col py-2">
+                {NAV_LINKS.map((link) => (
+                    <TextLink
+                        key={link.to}
+                        to={link.to}
+                        variant="ghost"
+                        size="eyebrow"
+                        font="mono1"
+                        onClick={onNavigate}
+                        className={cn(
+                            "relative px-6 py-4",
+                            isActive(link.to) &&
+                                "text-foreground after:absolute after:bottom-2.5 after:left-6 after:h-px after:w-4.5 after:bg-primary"
+                        )}
+                    >
+                        {link.label}
+                    </TextLink>
+                ))}
+            </div>
         </div>
     );
 }
@@ -37,6 +156,18 @@ export interface NavbarProps {
 }
 
 export function Navbar(props: NavbarProps) {
+    const [open, setOpen] = useState(false);
+    const pathname = usePathname();
+    const [openedAt, setOpenedAt] = useState(pathname);
+
+    // Collapse on any route change, including browser back/forward. Adjusting
+    // state during render rather than in an effect avoids rendering the open
+    // panel for a frame on the new page.
+    if (pathname !== openedAt) {
+        setOpenedAt(pathname);
+        setOpen(false);
+    }
+
     return (
         <NavbarRoot>
             <NavbarContent className={props.className}>
@@ -44,27 +175,26 @@ export function Navbar(props: NavbarProps) {
                     props.left ?? (
                         <Logo
                             render={(
-                                <Link to="/" />
+                                <Link to="/" aria-label="Aerionic — home" />
                             )}
                         />
                     )
                 }
-                {
-                    props.middle ?? (
-                        <div className="flex items-center gap-8">
-                            <TextLink to="/" variant="ghost" size="eyebrow" font="mono1">Overview</TextLink>
-                            <TextLink to="/solutions" variant="ghost" size="eyebrow" font="mono1">Solutions</TextLink>
-                            <TextLink to="/industries" variant="ghost" size="eyebrow" font="mono1">Industries</TextLink>
-                            <TextLink to="/partners" variant="ghost" size="eyebrow" font="mono1">Partners</TextLink>
-                        </div>
-                    )
-                }
-                {
-                    props.right ?? (
-                        <div />
-                    )
-                }
+
+                {/* Both slots fold into the panel under `lg`. */}
+                <div className="max-lg:hidden">
+                    {props.middle ?? <NavbarLinks />}
+                </div>
+
+                <div className="flex items-center gap-3">
+                    {props.right && (
+                        <div className="max-lg:hidden">{props.right}</div>
+                    )}
+                    <BurgerButton open={open} onToggle={() => setOpen((v) => !v)} />
+                </div>
             </NavbarContent>
+
+            <NavbarMenuPanel open={open} onNavigate={() => setOpen(false)} />
         </NavbarRoot>
     );
 }
