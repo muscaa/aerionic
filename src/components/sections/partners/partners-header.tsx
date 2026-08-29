@@ -21,7 +21,7 @@ export function PartnersHeader() {
                 lead="We're selecting the technology and specialist operating partners needed to deliver active aerial security at scale. Five roles, clearly defined, with shared outcomes."
                 actions={
                     <>
-                        <Button render={<Link to="/contact" />}>
+                        <Button render={<Link to="/discovery" />}>
                             Discuss a partnership
                             <ArrowRightIcon data-icon="inline-end" />
                         </Button>
