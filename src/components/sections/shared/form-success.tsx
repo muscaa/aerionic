@@ -4,25 +4,36 @@ import { TextH3, TextP, TextSpan } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-export interface ContactSuccessProps {
+export interface FormSuccessProps {
+    title: string;
+    body: string;
+    /** Generated reference shown back to the sender. */
     reference: string;
     email: string;
+    hint: string;
+    resetLabel?: string;
     onReset: () => void;
 }
 
-export function ContactSuccess({ reference, email, onReset }: ContactSuccessProps) {
+/** The source's `.fdone` panel, shared by every enquiry form. */
+export function FormSuccess({
+    title,
+    body,
+    reference,
+    email,
+    hint,
+    resetLabel = "Send another",
+    onReset,
+}: FormSuccessProps) {
     return (
         <div className="grid gap-5">
             <div className="grid size-11 place-items-center border border-color1-line bg-color1-background text-accent-foreground">
                 <CheckIcon className="size-5" />
             </div>
 
-            <TextH3>Site details received.</TextH3>
+            <TextH3>{title}</TextH3>
 
-            <TextP variant="muted">
-                Thanks — your enquiry is with our site team. We&apos;ll review the layout
-                and come back with a recommended tier and what a pilot would involve.
-            </TextP>
+            <TextP variant="muted">{body}</TextP>
 
             <Separator variant="soft" />
 
@@ -33,12 +44,11 @@ export function ContactSuccess({ reference, email, onReset }: ContactSuccessProp
             </TextSpan>
 
             <TextP variant="muted-soft" size="sm">
-                If it is urgent, reply to the confirmation email and it will be picked up
-                the same day.
+                {hint}
             </TextP>
 
             <Button variant="outline" className="w-fit" onClick={onReset}>
-                Send another
+                {resetLabel}
                 <ArrowRightIcon data-icon="inline-end" />
             </Button>
         </div>

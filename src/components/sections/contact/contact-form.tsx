@@ -7,16 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { ContactSuccess } from "./contact-success";
+import {
+    FieldRow,
+    FieldShell,
+    FormSuccess,
+    SelectField,
+    TextField,
+} from "@/components/sections/shared";
 
 const SITE_TYPES = [
     "Logistics or warehousing",
@@ -48,69 +46,6 @@ const ALARM_VOLUMES = [
 
 const CONTACT_PREFERENCES = ["Email", "Phone call", "Video call"] as const;
 
-interface FieldShellProps {
-    id: string;
-    label: string;
-    required?: boolean;
-    children: React.ReactNode;
-}
-
-function FieldShell({ id, label, required, children }: FieldShellProps) {
-    return (
-        <Field>
-            <FieldLabel htmlFor={id}>
-                {label}
-                {required && <em>*</em>}
-            </FieldLabel>
-            {children}
-        </Field>
-    );
-}
-
-type TextFieldProps = React.ComponentProps<typeof Input> & {
-    id: string;
-    label: string;
-};
-
-function TextField({ id, label, required, ...props }: TextFieldProps) {
-    return (
-        <FieldShell id={id} label={label} required={required}>
-            <Input id={id} required={required} {...props} />
-        </FieldShell>
-    );
-}
-
-interface SelectFieldProps {
-    id: string;
-    name: string;
-    label: string;
-    options: readonly string[];
-    required?: boolean;
-}
-
-function SelectField({ id, name, label, options, required }: SelectFieldProps) {
-    return (
-        <FieldShell id={id} label={label} required={required}>
-            <Select name={name} required={required}>
-                <SelectTrigger id={id}>
-                    <SelectValue placeholder="Select…" />
-                </SelectTrigger>
-                <SelectContent>
-                    {options.map((option) => (
-                        <SelectItem key={option} value={option}>
-                            {option}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-        </FieldShell>
-    );
-}
-
-function FieldRow({ children }: { children: React.ReactNode }) {
-    return <div className="grid gap-5 sm:grid-cols-2">{children}</div>;
-}
-
 interface Submission {
     reference: string;
     email: string;
@@ -135,7 +70,10 @@ export function ContactForm() {
         return (
             <Card variant="glow">
                 <CardContent>
-                    <ContactSuccess
+                    <FormSuccess
+                        title="Site details received."
+                        body="Thanks — your enquiry is with our site team. We'll review the layout and come back with a recommended tier and what a pilot would involve."
+                        hint="If it is urgent, reply to the confirmation email and it will be picked up the same day."
                         reference={submission.reference}
                         email={submission.email}
                         onReset={() => setSubmission(null)}

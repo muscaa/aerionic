@@ -30,7 +30,7 @@ export function SolutionsCta() {
                             Discuss your site
                             <ArrowRightIcon data-icon="inline-end" />
                         </Button>
-                        <Button variant="outline" render={<Link to="/partners" />}>
+                        <Button variant="outline" render={<Link to="/discovery" />}>
                             Discuss a partnership
                             <ArrowRightIcon data-icon="inline-end" />
                         </Button>

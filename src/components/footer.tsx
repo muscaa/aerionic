@@ -43,7 +43,7 @@ const NAV_COLUMNS = [
         title: "Get started",
         links: [
             { label: "Discuss your site", to: "/contact" },
-            { label: "Discuss a partnership", to: "/contact" },
+            { label: "Discuss a partnership", to: "/discovery" },
         ],
     },
 ] as const;
@@ -70,7 +70,7 @@ export function Footer() {
                                 Discuss your site
                                 <ArrowRightIcon data-icon="inline-end" />
                             </Button>
-                            <Button variant="link" render={<Link to="/contact" />}>
+                            <Button variant="link" render={<Link to="/discovery" />}>
                                 Discuss a partnership
                                 <ArrowRightIcon data-icon="inline-end" />
                             </Button>
