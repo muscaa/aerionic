@@ -51,4 +51,6 @@ export async function contact(_: unknown, formData: FormData) {
         contact_pref,
         problem,
     } = result.data;
+
+    // TODO implement message sending & maybe captcha verification
 }
