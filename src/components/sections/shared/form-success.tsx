@@ -7,9 +7,9 @@ import { Separator } from "@/components/ui/separator";
 export interface FormSuccessProps {
     title: string;
     body: string;
-    /** Generated reference shown back to the sender. */
-    reference: string;
-    email: string;
+    /** Only rendered once the action returns them — never fabricated here. */
+    reference?: string;
+    email?: string;
     hint: string;
     resetLabel?: string;
     onReset: () => void;
@@ -35,13 +35,17 @@ export function FormSuccess({
 
             <TextP variant="muted">{body}</TextP>
 
-            <Separator variant="soft" />
-
-            <TextSpan variant="muted-soft" size="label" font="mono1">
-                Reference {reference} · confirmation to{" "}
-                {/* addresses are echoed back verbatim, never upper-cased */}
-                <span className="normal-case">{email || "your inbox"}</span>
-            </TextSpan>
+            {(reference || email) && (
+                <>
+                    <Separator variant="soft" />
+                    <TextSpan variant="muted-soft" size="label" font="mono1">
+                        {reference && <>Reference {reference} · </>}
+                        confirmation to{" "}
+                        {/* addresses are echoed back verbatim, never upper-cased */}
+                        <span className="normal-case">{email || "your inbox"}</span>
+                    </TextSpan>
+                </>
+            )}
 
             <TextP variant="muted-soft" size="sm">
                 {hint}
