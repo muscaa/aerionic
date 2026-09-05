@@ -4,7 +4,11 @@ import { Link } from "@/components/link";
 import { Section } from "@/components/section";
 import { TextP, TextSpan } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { FeatureList, NumberedRow } from "@/components/sections/shared";
+import {
+    FeatureList,
+    NumberedRow,
+    SectionHeading,
+} from "@/components/sections/shared";
 
 interface Tier {
     title: React.ReactNode;
@@ -15,8 +19,12 @@ interface Tier {
 
 const TIERS: readonly Tier[] = [
     {
-        title: "Aerionic Command",
-        body: "Alarms, cameras, aircraft, teams and evidence in one screen, so an operator can decide in seconds instead of clicking between systems.",
+        title: (
+            <>
+                Command <TextSpan variant="muted-soft">— the software</TextSpan>
+            </>
+        ),
+        body: "Alarms, cameras, aircraft, teams and evidence on one screen, so an operator can decide in seconds instead of clicking between four systems. Works with the cameras and sensors you already own.",
         linkLabel: "See how Command works",
         features: [
             "Live alarm and sensor fusion",
@@ -30,10 +38,10 @@ const TIERS: readonly Tier[] = [
     {
         title: (
             <>
-                Command <TextSpan variant="color1">+ Aerial Response</TextSpan>
+                Command <TextSpan variant="color1">+ the drone</TextSpan>
             </>
         ),
-        body: "Aircraft launch from on-site docks, fly the alarm point autonomously, and stream thermal and optical confirmation back to the operator.",
+        body: "A drone and its dock installed on your site. It launches on the alarm, flies the point on its own, streams thermal and daylight video back, and can light up and speak to whoever is there.",
         linkLabel: "See how aerial response works",
         features: [
             "Thermal and optical verification",
@@ -47,11 +55,10 @@ const TIERS: readonly Tier[] = [
     {
         title: (
             <>
-                Command{" "}
-                <TextSpan variant="color1">+ Aerial &amp; Ground Response</TextSpan>
+                Command <TextSpan variant="color1">+ drone + people</TextSpan>
             </>
         ),
-        body: "Overhead intelligence is passed to the people on the ground — guards, K9 handlers and mobile units — so an incident is closed, not just observed.",
+        body: "We add the response itself: guards, K9 handlers and mobile units, dispatched through the same system and guided by the live view from overhead. The incident gets closed, not just recorded.",
         linkLabel: "See how coordinated response works",
         features: [
             "K9, guard and mobile dispatch",
@@ -67,23 +74,23 @@ const TIERS: readonly Tier[] = [
 export function HomePlatform() {
     return (
         <Section className="grid gap-11">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,42ch)] lg:items-end lg:gap-20">
-                <div className="grid gap-5">
-                    <TextSpan variant="eyebrow" size="eyebrow" font="mono1">
-                        The platform
-                    </TextSpan>
-                    <TextP size="h2" font="heading1">
-                        Start with visibility.
+            <SectionHeading
+                split
+                eyebrow="What you buy"
+                title={
+                    <>
+                        Three levels.
                         <br />
-                        Add reach when you need it.
-                    </TextP>
-                </div>
+                        Start where you need to.
+                    </>
+                }
+            >
                 <TextP variant="muted">
-                    Three deployment tiers on one platform. Most sites begin at tier one
-                    and grow into the others as risk, coverage or insurance requirements
-                    change.
+                    You don&apos;t have to buy all of it. Most sites start with the
+                    software, add the drone once they&apos;ve seen how many callouts are
+                    false alarms, and add ground response last.
                 </TextP>
-            </div>
+            </SectionHeading>
 
             <div className="border-t border-border-soft">
                 {TIERS.map((tier, index) => (

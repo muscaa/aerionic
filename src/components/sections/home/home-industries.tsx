@@ -26,12 +26,12 @@ export function HomeIndustries() {
     return (
         <Section spacing="half" className="grid gap-11">
             <SectionHeading
-                eyebrow="Where we operate"
+                eyebrow="Who it's for"
                 title={
                     <>
-                        Built for large, awkward,
+                        Sites too big to walk,
                         <br />
-                        hard-to-patrol sites.
+                        too valuable to leave.
                     </>
                 }
             />

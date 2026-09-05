@@ -1,18 +1,20 @@
 import { Main } from "@/components/main";
 import {
     HomeCapabilities,
-    HomeChain,
     HomeCta,
     HomeHero,
     HomeIndustries,
     HomePlatform,
+    HomeTimeline,
+    HomeWhat,
 } from "@/components/sections/home";
 
 export default function Page() {
     return (
         <Main>
             <HomeHero />
-            <HomeChain />
+            <HomeWhat />
+            <HomeTimeline />
             <HomePlatform />
             <HomeCapabilities />
             <HomeIndustries />
