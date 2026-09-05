@@ -147,11 +147,14 @@ export function Footer() {
 
                 <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-6 pb-8">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                        <TextSpan variant="muted-soft" size="eyebrow" font="mono2">
+                        {/* <TextSpan variant="muted-soft" size="eyebrow" font="mono2">
                             © 2026 Aerionic Ltd.
                         </TextSpan>
                         <TextSpan variant="muted-soft" size="eyebrow" font="mono2">
                             Registered in England &amp; Wales
+                        </TextSpan> */}
+                        <TextSpan variant="muted-soft" size="eyebrow" font="mono2">
+                            © 2026 Aerionic
                         </TextSpan>
                     </div>
 
