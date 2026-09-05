@@ -111,16 +111,16 @@ export function Footer() {
                             <ul className="grid gap-2.5">
                                 <li>
                                     <TextLink
-                                        href="mailto:hello@aerionic.com"
+                                        href="mailto:stefan@aerionic.co.uk"
                                         variant="ghost"
                                         size="sm"
                                         font="mono2"
                                         className="text-muted-foreground"
                                     >
-                                        hello@aerionic.com
+                                        stefan@aerionic.co.uk
                                     </TextLink>
                                 </li>
-                                <li>
+                                {/* <li>
                                     <TextLink
                                         href="tel:+442079460000"
                                         variant="ghost"
@@ -137,7 +137,7 @@ export function Footer() {
                                         <br />
                                         London, United Kingdom
                                     </TextP>
-                                </li>
+                                </li> */}
                             </ul>
                         </div>
                     </div>
