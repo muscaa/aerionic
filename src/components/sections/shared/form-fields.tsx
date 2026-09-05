@@ -1,4 +1,9 @@
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import {
+    Field,
+    FieldDescription,
+    FieldError,
+    FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
     Select,
@@ -14,6 +19,8 @@ export interface FieldShellProps {
     required?: boolean;
     /** Optional hint printed under the control. */
     description?: string;
+    /** Messages for this field, straight from the action's `treeifyError`. */
+    errors?: string[];
     children: React.ReactNode;
 }
 
@@ -22,16 +29,22 @@ export function FieldShell({
     label,
     required,
     description,
+    errors,
     children,
 }: FieldShellProps) {
+    const invalid = Boolean(errors?.length);
+
     return (
-        <Field>
+        <Field data-invalid={invalid || undefined}>
             <FieldLabel htmlFor={id}>
                 {label}
                 {required && <em>*</em>}
             </FieldLabel>
             {children}
             {description && <FieldDescription>{description}</FieldDescription>}
+            {invalid && (
+                <FieldError errors={errors?.map((message) => ({ message }))} />
+            )}
         </Field>
     );
 }
@@ -40,6 +53,7 @@ export type TextFieldProps = React.ComponentProps<typeof Input> & {
     id: string;
     label: string;
     description?: string;
+    errors?: string[];
 };
 
 export function TextField({
@@ -47,6 +61,7 @@ export function TextField({
     label,
     required,
     description,
+    errors,
     ...props
 }: TextFieldProps) {
     return (
@@ -55,8 +70,14 @@ export function TextField({
             label={label}
             required={required}
             description={description}
+            errors={errors}
         >
-            <Input id={id} required={required} {...props} />
+            <Input
+                id={id}
+                required={required}
+                aria-invalid={errors?.length ? true : undefined}
+                {...props}
+            />
         </FieldShell>
     );
 }
@@ -68,6 +89,7 @@ export interface SelectFieldProps {
     options: readonly string[];
     required?: boolean;
     description?: string;
+    errors?: string[];
 }
 
 export function SelectField({
@@ -77,6 +99,7 @@ export function SelectField({
     options,
     required,
     description,
+    errors,
 }: SelectFieldProps) {
     return (
         <FieldShell
@@ -84,9 +107,13 @@ export function SelectField({
             label={label}
             required={required}
             description={description}
+            errors={errors}
         >
             <Select name={name} required={required}>
-                <SelectTrigger id={id}>
+                <SelectTrigger
+                    id={id}
+                    aria-invalid={errors?.length ? true : undefined}
+                >
                     <SelectValue placeholder="Select…" />
                 </SelectTrigger>
                 <SelectContent>

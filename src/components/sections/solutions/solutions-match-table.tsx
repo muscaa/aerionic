@@ -23,7 +23,7 @@ const MATCHES = [
     },
 ];
 
-const COLUMNS = ["If this is your problem", "What we deploy", "What changes"];
+const COLUMNS = ["What you're dealing with", "What we put in", "What changes"];
 
 const ROW_GRID =
     "grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-11";

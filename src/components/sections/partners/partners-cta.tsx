@@ -38,7 +38,7 @@ export function PartnersCta() {
                     body="Let's work out where your capability fits and what a first deployment together would look like."
                     action={
                         <Button render={<Link to="/discovery" />}>
-                            Schedule a discovery call
+                            Discuss a partnership
                             <ArrowRightIcon data-icon="inline-end" />
                         </Button>
                     }

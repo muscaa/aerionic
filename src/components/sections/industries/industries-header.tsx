@@ -13,11 +13,11 @@ export function IndustriesHeader() {
                 eyebrow="Industries"
                 title={
                     <>
-                        Active aerial security for{" "}
-                        <TextSpan variant="color1">high-value environments.</TextSpan>
+                        Where a drone beats{" "}
+                        <TextSpan variant="color1">a patrol.</TextSpan>
                     </>
                 }
-                lead="Purpose-built for sites where the perimeter is long, the assets are portable, and a patrol on foot will always be too late."
+                lead="Sites with a long perimeter, valuable things that fit in a van, and a response that has to cross half a mile of dark yard to get anywhere. These are the places where forty seconds in the air is worth more than another camera."
                 actions={
                     <>
                         <Button render={<Link to="/contact" />}>

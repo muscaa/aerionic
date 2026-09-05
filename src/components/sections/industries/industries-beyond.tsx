@@ -1,6 +1,7 @@
 import { BoxesIcon, FlameIcon, MapIcon, ScanEyeIcon } from "lucide-react";
 
 import { Section } from "@/components/section";
+import { TextP } from "@/components/typography";
 import { QuietGrid, SectionHeading, type QuietGridItem } from "@/components/sections/shared";
 
 const CAPABILITIES: readonly QuietGridItem[] = [
@@ -40,7 +41,12 @@ export function IndustriesBeyond() {
                         earning its keep.
                     </>
                 }
-            />
+            >
+                <TextP variant="muted" className="max-w-[56ch]">
+                    Between alarms the drone does survey and inspection work that would
+                    otherwise be a separate contractor, a scaffold or a road closure.
+                </TextP>
+            </SectionHeading>
             <QuietGrid items={CAPABILITIES} />
         </Section>
     );

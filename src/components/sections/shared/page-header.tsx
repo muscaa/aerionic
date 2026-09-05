@@ -34,6 +34,8 @@ export interface SectionHeadingProps {
     title?: React.ReactNode;
     /** Greys the eyebrow and its rule, matching `.eyebrow--plain`. */
     plain?: boolean;
+    /** `.sec-head--split`: heading left, supporting copy in a column on the right. */
+    split?: boolean;
     children?: React.ReactNode;
 }
 
@@ -42,10 +44,11 @@ export function SectionHeading({
     eyebrow,
     title,
     plain,
+    split,
     children,
 }: SectionHeadingProps) {
-    return (
-        <div className="grid max-w-[70ch] gap-5">
+    const heading = (
+        <div className="grid gap-5">
             <TextSpan
                 variant={plain ? "eyebrow-plain" : "eyebrow"}
                 size="eyebrow"
@@ -58,6 +61,21 @@ export function SectionHeading({
                     {title}
                 </TextP>
             )}
+        </div>
+    );
+
+    if (split) {
+        return (
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,42ch)] lg:items-end lg:gap-20">
+                {heading}
+                {children}
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid max-w-[70ch] gap-5">
+            {heading}
             {children}
         </div>
     );
