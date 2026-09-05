@@ -3,7 +3,6 @@ export { FeatureList } from "./feature-list";
 export { Chain, type ChainItem } from "./chain";
 export { QuietGrid, type QuietGridItem } from "./quiet-grid";
 export { CtaPanel } from "./cta-panel";
-export { Plate } from "./plate";
 export { NumberedRow } from "./numbered-row";
 export {
     FieldShell,
@@ -12,3 +11,4 @@ export {
     SelectField,
 } from "./form-fields";
 export { FormSuccess } from "./form-success";
+export { Shot, ShotImage } from "./shot";
