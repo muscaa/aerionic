@@ -18,7 +18,7 @@ export function PartnersHeader() {
                         <TextSpan variant="color1">Aerionic.</TextSpan>
                     </>
                 }
-                lead="We're selecting the technology and specialist operating partners needed to deliver active aerial security at scale. Five roles, clearly defined, with shared outcomes."
+                lead="We don't build the aircraft, fly every shift or run every K9 van. We build the system that ties them together — and we're selecting partners for five clearly defined roles."
                 actions={
                     <>
                         <Button render={<Link to="/discovery" />}>

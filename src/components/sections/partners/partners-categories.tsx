@@ -13,6 +13,8 @@ import {
     FeatureList,
     NumberedRow,
     SectionHeading,
+    Shot,
+    ShotImage,
 } from "@/components/sections/shared";
 
 interface PartnerCategory {
@@ -20,12 +22,17 @@ interface PartnerCategory {
     title: string;
     body: string;
     criteria: readonly string[];
+    shot: { name: string; alt: string };
 }
 
 const CATEGORIES: readonly PartnerCategory[] = [
     {
         icon: PlaneIcon,
         title: "Aircraft & dock OEMs / resellers",
+        shot: {
+            name: "drones",
+            alt: "Two security drones flying beside fixed CCTV cameras over a perimeter fence",
+        },
         body: "Advanced UAS platforms and automated docking that can hold a persistent, remotely operated posture on a customer site, week after week.",
         criteria: [
             "Enterprise-grade airframes",
@@ -37,6 +44,10 @@ const CATEGORIES: readonly PartnerCategory[] = [
     {
         icon: RadioTowerIcon,
         title: "UAS flight operators",
+        shot: {
+            name: "crew",
+            alt: "Operators at workstations in a 24/7 control room",
+        },
         body: "Licensed operators who can hold 24/7 remote flight operations and execute missions to a standard our customers can audit.",
         criteria: [
             "BVLOS and night operations",
@@ -48,6 +59,10 @@ const CATEGORIES: readonly PartnerCategory[] = [
     {
         icon: CameraIcon,
         title: "Payload & deterrence partners",
+        shot: {
+            name: "thermal",
+            alt: "Thermal camera footage from a drone showing a vehicle with on-screen telemetry",
+        },
         body: "Specialist payloads that let an aircraft confirm an incident, warn the people causing it, and capture evidence that stands up later.",
         criteria: [
             "EO/IR, low-light and thermal imaging",
@@ -59,6 +74,10 @@ const CATEGORIES: readonly PartnerCategory[] = [
     {
         icon: HeadsetIcon,
         title: "Monitoring & ARC partners",
+        shot: {
+            name: "ops",
+            alt: "A monitoring operator watching a wall of live camera feeds",
+        },
         body: "Professional alarm receiving centres and monitoring providers to handle triage, verification and escalation around the clock.",
         criteria: [
             "ARC monitoring and incident management",
@@ -70,6 +89,10 @@ const CATEGORIES: readonly PartnerCategory[] = [
     {
         icon: DogIcon,
         title: "K9 & mobile response partners",
+        shot: {
+            name: "k9",
+            alt: "Two working security dogs with their handlers",
+        },
         body: "Rapid-deployment teams who arrive on the ground when deterrence isn't enough, guided by live intelligence from overhead.",
         criteria: [
             "Trained K9 and handler capability",
@@ -92,6 +115,11 @@ export function PartnersCategories() {
                         icon={category.icon}
                         title={category.title}
                         body={category.body}
+                        media={
+                            <Shot alt={category.shot.alt}>
+                                <ShotImage name={category.shot.name} />
+                            </Shot>
+                        }
                         hideNumbers
                     >
                         <TextSpan variant="muted-soft" size="label" font="mono1">
