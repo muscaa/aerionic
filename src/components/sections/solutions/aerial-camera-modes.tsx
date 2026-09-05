@@ -1,38 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { Plate } from "@/components/sections/shared";
-import { AerialHold } from "./solutions-diagrams";
+
+import { Shot, ShotImage } from "@/components/sections/shared";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const MODES = {
-    optical: {
-        label: "Optical spotlight",
-        tone: "primary",
-        caption:
-            "Optical · spotlight — high-output illumination holding on the contact",
+    night: {
+        label: "Normal night vision",
     },
     thermal: {
-        label: "Thermal vision",
-        tone: "warning",
-        caption: "Thermal · heat signature separated from the background",
+        label: "Thermal",
     },
 } as const;
 
 type Mode = keyof typeof MODES;
 
-/** The source's `.vistabs` switch over the aerial plate. */
+/** The source's `.vswitch`: one frame, two stacked stills, a mode toggle below. */
 export function AerialCameraModes() {
-    const [mode, setMode] = useState<Mode>("optical");
-    const active = MODES[mode];
+    const [mode, setMode] = useState<Mode>("night");
 
     return (
         <div className="grid gap-3.5">
-            <Plate
-                diagram={<AerialHold tone={active.tone} />}
-                tone={active.tone}
-                // caption={active.caption}
-            />
+            <Shot
+                alt="Drone footage of a vehicle at night, switchable between normal night vision and thermal"
+                ratio="4/3"
+            >
+                <ShotImage name="night" active={mode === "night"} />
+                <ShotImage name="thermal" active={mode === "thermal"} />
+            </Shot>
+
             <ToggleGroup
                 aria-label="Camera mode"
                 value={[mode]}

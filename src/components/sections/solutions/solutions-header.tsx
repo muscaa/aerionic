@@ -10,27 +10,29 @@ const PIPELINE: readonly ChainItem[] = [
     {
         label: "Step 01",
         title: "Detect",
-        detail: "See more of your site, from more sources, in one queue.",
+        detail: "Every camera, sensor and alarm on the site lands in one queue.",
     },
     {
         label: "Step 02",
         title: "Verify",
-        detail: "Know what tripped it before anyone is dispatched.",
+        detail:
+            "A drone flies out and shows you what tripped it, before anyone is sent.",
     },
     {
         label: "Step 03",
         title: "Deter",
-        detail: "Make staying on site the harder option.",
+        detail: "Light, siren and a live voice from above. Most people leave.",
     },
     {
         label: "Step 04",
         title: "Respond",
-        detail: "Move the right people to the right place, fast.",
+        detail: "Guards and K9 go in guided by the live view from overhead.",
     },
     {
         label: "Step 05",
         title: "Report",
-        detail: "Hand over a complete, timestamped record.",
+        detail:
+            "A complete, timestamped record for the police and your insurer.",
     },
 ];
 
@@ -41,12 +43,14 @@ export function SolutionsHeader() {
                 eyebrow="Solutions"
                 title={
                     <>
-                        From command
+                        See it.
                         <br />
-                        to <TextSpan variant="color1">response.</TextSpan>
+                        Check it.
+                        <br />
+                        End <TextSpan variant="color1">it.</TextSpan>
                     </>
                 }
-                lead="One platform that sees the alarm, confirms what caused it, tries to end it, and sends the right people when it doesn't end on its own."
+                lead="One system that catches the alarm, sends a drone to find out what caused it, tries to end it from the air, and puts people on the ground when it doesn't end on its own."
                 actions={
                     <>
                         <Button render={<Link to="/contact" />}>

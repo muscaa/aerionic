@@ -1,9 +1,8 @@
 import { cn } from "@shared/shadcn/utils";
 import { Section } from "@/components/section";
 import { TextH2, TextP, TextSpan } from "@/components/typography";
-import { FeatureList, Plate } from "@/components/sections/shared";
+import { FeatureList, Shot, ShotImage } from "@/components/sections/shared";
 import { AerialCameraModes } from "./aerial-camera-modes";
-import { CommandFlow, CoordinatedResponse } from "./solutions-diagrams";
 
 interface TierProps {
     eyebrow: string;
@@ -36,7 +35,7 @@ export function SolutionsTiers() {
         <>
             <Tier
                 eyebrow="Tier 01"
-                title="Aerionic Command"
+                title="Command — the software"
                 body="Most sites don't lack cameras — they lack one place to make sense of them. Command pulls every feed, alarm and team position into a single operating picture, with the incident timeline building itself as the operator works."
                 features={[
                     "Unified alarms from sensors and cameras",
@@ -47,18 +46,20 @@ export function SolutionsTiers() {
                     "Multi-site rollups and reporting",
                 ]}
                 visual={
-                    <Plate
-                        diagram={<CommandFlow />}
-                        // caption="Cameras, alarms and sensors into one screen, written to the evidence store"
-                    />
+                    <Shot
+                        alt="Operators at workstations in a 24/7 monitoring control room"
+                        ratio="4/3"
+                    >
+                        <ShotImage name="crew" />
+                    </Shot>
                 }
             />
 
             <Tier
                 flip
                 eyebrow="Tier 02"
-                title="Integrated aerial response"
-                body="An aircraft leaves the dock the moment an alarm is raised and flies the point autonomously. The operator gets thermal and optical confirmation overhead in under a minute — and can speak, light and track from the same screen."
+                title="The drone that checks"
+                body="The aircraft leaves the dock the moment an alarm is raised and flies the point on its own — no pilot called out, no van dispatched to look. The operator has thermal and daylight confirmation overhead in under a minute, and can light the area, speak to whoever is there and follow them from the same screen."
                 features={[
                     "Thermal and optical verification",
                     "Auto-tracking and area surveillance",
@@ -72,7 +73,7 @@ export function SolutionsTiers() {
 
             <Tier
                 eyebrow="Tier 03"
-                title="Coordinated ground response"
+                title="The people who turn up"
                 body="Verification only matters if something happens next. Aerionic passes the live picture to guards, K9 handlers and mobile units, keeps everyone on one channel, and records who did what and when."
                 features={[
                     "K9 response for tracking and interdiction",
@@ -83,10 +84,12 @@ export function SolutionsTiers() {
                     "Accountability and post-incident review",
                 ]}
                 visual={
-                    <Plate
-                        diagram={<CoordinatedResponse />}
-                        // caption="Four ground units held at their posts around a confirmed threat"
-                    />
+                    <Shot
+                        alt="A uniformed security officer on the ground at night with vehicles and cones behind"
+                        ratio="4/3"
+                    >
+                        <ShotImage name="guard" />
+                    </Shot>
                 }
             />
         </>
