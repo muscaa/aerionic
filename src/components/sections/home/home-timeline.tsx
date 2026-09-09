@@ -58,7 +58,7 @@ export function HomeTimeline() {
             <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-12">
                 <IncidentProof />
 
-                <div className="grid gap-4">
+                <div className="grid gap-4 lg:mb-16">
                     <TextSpan variant="muted-soft" size="label" font="mono1">
                         What the operator sees
                     </TextSpan>
