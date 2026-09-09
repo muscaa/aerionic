@@ -16,7 +16,7 @@ const BACKDROP_LAYERS = [
     // glow — two blue pools, screened so they lift rather than tint
     "mix-blend-screen bg-[radial-gradient(780px_500px_at_74%_26%,rgba(47,125,246,.20),transparent_66%),radial-gradient(520px_380px_at_6%_84%,rgba(47,125,246,.12),transparent_70%)]",
     // scan — faint CRT banding
-    "opacity-35 bg-[repeating-linear-gradient(180deg,rgba(200,225,255,.03)_0_1px,transparent_1px_5px)]",
+    // "opacity-35 bg-[repeating-linear-gradient(180deg,rgba(200,225,255,.03)_0_1px,transparent_1px_5px)]",
     // edge — feathers the top into the navbar
     "shadow-[inset_0_96px_96px_-96px_rgba(5,10,18,.92)]",
 ];

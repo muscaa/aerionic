@@ -58,17 +58,17 @@ const CATEGORIES: readonly PartnerCategory[] = [
     },
     {
         icon: CameraIcon,
-        title: "Payload & deterrence partners",
+        title: "Tracking, onboard AI & evidence capture",
         shot: {
             name: "thermal",
             alt: "Thermal camera footage from a drone showing a vehicle with on-screen telemetry",
         },
         body: "Specialist payloads that let an aircraft confirm an incident, warn the people causing it, and capture evidence that stands up later.",
         criteria: [
-            "EO/IR, low-light and thermal imaging",
-            "High-intensity spotlight and strobe",
-            "Loudspeaker, siren and two-way audio",
-            "Onboard tracking and evidence capture",
+            "EO/IR, low-light & thermal imaging",
+            "High-intensity spotlight & strobe systems",
+            "Loudspeaker, siren & two-way audio",
+            "Tracking, onboard AI & evidence capture",
         ],
     },
     {
