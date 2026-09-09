@@ -50,11 +50,10 @@ export function HomeWhat() {
                 }
             >
                 <TextP variant="muted">
-                    Almost every site already has cameras, fences and alarms. What they
-                    don&apos;t have is anything that goes and checks when one of them
-                    goes off. Aerionic is three parts — a control screen, a drone, and a
-                    response team — wired together so that checking happens
-                    automatically.
+                    Most sites already have cameras, fences and alarms. What's missing
+                    is anything that goes and looks when one trips. Aerionic connects
+                    a control screen, a drone and a response team so that check
+                    happens automatically.
                 </TextP>
             </SectionHeading>
 
