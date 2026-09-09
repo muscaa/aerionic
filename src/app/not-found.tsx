@@ -16,18 +16,7 @@ export default async function NotFound() {
                 That page isn't here.
             </TextH1>
             <TextP size="lead" className="max-w-[56ch]">
-                The link may be old, or the page may have moved. Your reports and account are unaffected — pick up from one of these.
-            </TextP>
-            <div className="flex gap-4">
-                <Button>
-                    Check a property
-                </Button>
-                <Button>
-                    My reports
-                </Button>
-            </div>
-            <TextP variant="muted" size="label" font="mono2" className="max-w-[56ch]">
-                Looking for a report? Open it from the link in your email, or request a new link.
+                The link may be old, or the page may have moved.
             </TextP>
         </Main>
     );
