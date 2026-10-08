@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+
 import type { Incident, IncidentStats, Owner, Property } from "@type/command";
 import { DEMO_OWNER, generateIncidents } from "./demo";
 
@@ -12,9 +14,18 @@ export async function getOwner(): Promise<Owner> {
     return DEMO_OWNER;
 }
 
+/** Remembers which property the portal is showing, across every page in it. */
+export const PROPERTY_COOKIE = "command_property";
+
 /** Falls back to the owner's first property when `id` is missing or unknown. */
 export function resolveProperty(owner: Owner, id?: string): Property {
     return owner.properties.find((p) => p.id === id) ?? owner.properties[0];
+}
+
+/** The property picked in the navbar, or the owner's first one. */
+export async function getSelectedProperty(owner: Owner): Promise<Property> {
+    const store = await cookies();
+    return resolveProperty(owner, store.get(PROPERTY_COOKIE)?.value);
 }
 
 /** Newest first. */

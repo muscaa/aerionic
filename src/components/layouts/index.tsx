@@ -6,6 +6,8 @@ import {
 import { TextLink } from "../typography";
 import { Button } from "../ui/button";
 import { NavbarLayout } from "./navbar";
+import { CommandFooter, CommandNavbar } from "../command";
+import type { Owner } from "@type/command";
 
 export interface LayoutProps {
     children: React.ReactNode;
@@ -21,16 +23,20 @@ export function BaseLayout(props: LayoutProps) {
 
 export { NavbarLayout }
 
-/**
- * Shell for the owner portal under `/command`. Its own navbar isn't built yet,
- * so for now this only supplies the scroll container the root layout's
- * `overflow-hidden` body relies on.
- */
-export function CommandLayout(props: LayoutProps) {
+export interface CommandNavbarLayoutProps extends LayoutProps {
+    owner: Owner;
+    activePropertyId: string;
+}
+
+/** The owner portal under `/command`: its own navbar and a quiet footer. */
+export function CommandNavbarLayout({ owner, activePropertyId, children }: CommandNavbarLayoutProps) {
     return (
-        <div className="flex flex-col max-h-full overflow-y-auto">
-            {props.children}
-        </div>
+        <NavbarLayout
+            nav={<CommandNavbar owner={owner} activePropertyId={activePropertyId} />}
+            footer={<CommandFooter />}
+        >
+            {children}
+        </NavbarLayout>
     );
 }
 

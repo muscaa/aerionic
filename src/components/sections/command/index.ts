@@ -1,5 +1,4 @@
 export { CommandHeader } from "./command-header";
-export { PropertySwitcher } from "./property-switcher";
 export { PropertyOverview } from "./property-overview";
 export { PropertyStats } from "./property-stats";
 export { RecentIncidents } from "./recent-incidents";
