@@ -5,7 +5,7 @@ import {
     type IncidentFilters,
 } from "@type/command";
 import type { SearchParam } from "@shared/routing";
-import { formatDate, formatTime } from "@shared/format";
+import { formatDate, formatTime, formatTimeSeconds } from "@shared/format";
 import { toCsv } from "@shared/csv";
 
 const DAY = 86_400_000;
@@ -90,3 +90,11 @@ export function incidentsToCsv(incidents: readonly Incident[]) {
     ]);
 }
 
+
+/** One row per timeline event, for a single incident. */
+export function incidentTimelineToCsv(incident: Incident) {
+    return toCsv([
+        ["Date", "Time", "Event", "Detail"],
+        ...incident.events.map((e) => [formatDate(e.at), formatTimeSeconds(e.at), e.title, e.detail]),
+    ]);
+}

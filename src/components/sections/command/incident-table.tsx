@@ -60,9 +60,8 @@ export function IncidentTable({ incidents, showProperty, empty, className }: Inc
                 {incidents.map((incident) => (
                     <TableRow key={incident.id}>
                         <TableCell>
-                            {/* TODO: switch to a typed `to` once the incident page exists */}
                             <TextLink
-                                href={`/command/incidents/${encodeURIComponent(incident.id)}`}
+                                to={`/command/incidents/${encodeURIComponent(incident.id)}`}
                                 font="mono2"
                                 className="inline-flex gap-2 tabular-nums"
                                 aria-label={`View incident ${incident.id}`}

@@ -33,6 +33,18 @@ export async function getIncidents(property: Property): Promise<Incident[]> {
     return generateIncidents(property);
 }
 
+/**
+ * Looks across every property the owner has, not just the selected one, so a
+ * link to an incident keeps working after switching property.
+ */
+export async function getIncident(owner: Owner, id: string): Promise<Incident | undefined> {
+    for (const property of owner.properties) {
+        const incident = (await getIncidents(property)).find((i) => i.id === id);
+        if (incident) return incident;
+    }
+    return undefined;
+}
+
 const MONTH = 30 * 86_400_000;
 
 export async function getIncidentStats(incidents: readonly Incident[]): Promise<IncidentStats> {
