@@ -17,6 +17,8 @@ export interface IncidentTableProps {
     incidents: readonly Incident[];
     /** Adds a property column, for owners with more than one site. */
     showProperty?: boolean;
+    /** Shown in place of the table when there are no incidents. */
+    empty?: React.ReactNode;
     className?: string;
 }
 
@@ -32,11 +34,11 @@ function Stacked({ value, detail }: { value: string; detail: string }) {
     );
 }
 
-export function IncidentTable({ incidents, showProperty, className }: IncidentTableProps) {
+export function IncidentTable({ incidents, showProperty, empty, className }: IncidentTableProps) {
     if (!incidents.length) {
-        return (
+        return empty || (
             <TextP variant="muted" size="sm" className="px-5 py-10 text-center">
-                No incidents match these filters.
+                No incidents recorded yet.
             </TextP>
         );
     }

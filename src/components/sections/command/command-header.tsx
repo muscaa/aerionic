@@ -1,15 +1,29 @@
-import type { Owner } from "@type/command";
-import { TextH1, TextSpan } from "@/components/typography";
+import { TextH1, TextP, TextSpan } from "@/components/typography";
 
-export function CommandHeader({ owner }: { owner: Owner }) {
-    const [firstName] = owner.name.split(/\s+/);
+export interface CommandHeaderProps {
+    eyebrow: string;
+    title: React.ReactNode;
+    description?: string;
+    /** Buttons aligned to the right of the heading. */
+    actions?: React.ReactNode;
+}
 
+/** The heading every portal page opens with. */
+export function CommandHeader({ eyebrow, title, description, actions }: CommandHeaderProps) {
     return (
-        <header className="grid gap-5">
-            <TextSpan variant="eyebrow" size="eyebrow" font="mono1">
-                {owner.company}
-            </TextSpan>
-            <TextH1 size="h2">Welcome back, {firstName}</TextH1>
+        <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div className="grid gap-5">
+                <TextSpan variant="eyebrow" size="eyebrow" font="mono1">
+                    {eyebrow}
+                </TextSpan>
+                <TextH1 size="h2">{title}</TextH1>
+                {description && (
+                    <TextP variant="muted" className="max-w-[56ch]">
+                        {description}
+                    </TextP>
+                )}
+            </div>
+            {actions && <div className="flex flex-wrap gap-3.5">{actions}</div>}
         </header>
     );
 }

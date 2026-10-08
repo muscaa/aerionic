@@ -7,10 +7,9 @@ import { Navbar, type NavLink } from "@/components/navbar";
 import { AccountMenu } from "./account-menu";
 import { PropertyMenu } from "./property-menu";
 
-// TODO: switch Incidents to a typed `to` once its page exists.
 const COMMAND_LINKS = [
     { label: "Property", to: "/command", exact: true },
-    { label: "Incidents", href: "/command/incidents" },
+    { label: "Incidents", to: "/command/incidents" },
 ] as const satisfies readonly NavLink[];
 
 export interface CommandNavbarProps {

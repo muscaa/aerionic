@@ -12,12 +12,11 @@ export function RecentIncidents({ incidents }: { incidents: readonly Incident[] 
             <CardHeader className="border-b border-border-soft">
                 <CardTitle>Recent incidents</CardTitle>
                 <CardAction>
-                    {/* TODO: switch to a typed `to` once the incidents page exists */}
                     <Button
                         variant="outline"
                         size="xs"
                         render={(
-                            <Link href="/command/incidents">
+                            <Link to="/command/incidents">
                                 View all
                                 <ArrowRightIcon data-icon="inline-end" />
                             </Link>

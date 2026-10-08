@@ -13,3 +13,4 @@ export {
     OnlineBadge,
     StatusDot,
 } from "./status-badge";
+export { IncidentBrowser } from "./incident-browser";

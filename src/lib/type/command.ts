@@ -42,7 +42,16 @@ export const PROPERTY_KINDS = [
     "Industrial site",
 ] as const;
 
+/** How far back the incidents list looks; `days: null` means no limit. */
+export const INCIDENT_PERIODS = [
+    { value: "all", label: "All time", days: null },
+    { value: "7", label: "Last 7 days", days: 7 },
+    { value: "30", label: "Last 30 days", days: 30 },
+    { value: "90", label: "Last 90 days", days: 90 },
+] as const;
+
 export type Outcome = (typeof OUTCOMES)[number];
+export type IncidentPeriod = (typeof INCIDENT_PERIODS)[number]["value"];
 export type IncidentType = (typeof INCIDENT_TYPES)[number];
 export type Zone = (typeof ZONES)[number];
 export type PropertyKind = (typeof PROPERTY_KINDS)[number];
@@ -114,6 +123,13 @@ export interface IncidentStats {
     lastMonth: number;
     total: number;
     averageReviewSeconds: number;
+}
+
+export interface IncidentFilters {
+    /** Free text, matched against reference, zone, camera, type and outcome. */
+    query: string;
+    outcome: Outcome | "all";
+    period: IncidentPeriod;
 }
 
 export interface NotificationPreferences {
