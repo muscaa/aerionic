@@ -25,6 +25,7 @@ export function CommandNavbar({ owner, activePropertyId }: CommandNavbarProps) {
                 <Logo render={<Link to="/command" aria-label="Aerionic — property overview" />} />
             )}
             links={COMMAND_LINKS}
+            linksAlign="start"
             controls={(
                 <>
                     <PropertyMenu

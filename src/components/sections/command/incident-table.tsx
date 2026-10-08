@@ -11,7 +11,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { AerialBadge, OutcomeBadge } from "./status-badge";
+import { AerialMark, OutcomeBadge } from "./status-badge";
 
 export interface IncidentTableProps {
     incidents: readonly Incident[];
@@ -83,7 +83,7 @@ export function IncidentTable({ incidents, showProperty, empty, className }: Inc
                             <OutcomeBadge outcome={incident.outcome} />
                         </TableCell>
                         <TableCell>
-                            <AerialBadge aerial={incident.aerial} />
+                            <AerialMark aerial={incident.aerial} />
                         </TableCell>
                     </TableRow>
                 ))}

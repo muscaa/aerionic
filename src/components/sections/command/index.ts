@@ -9,7 +9,7 @@ export { IncidentTable } from "./incident-table";
 export { SiteMap } from "./site-map";
 export {
     OutcomeBadge,
-    AerialBadge,
+    AerialMark,
     OnlineBadge,
     StatusDot,
 } from "./status-badge";

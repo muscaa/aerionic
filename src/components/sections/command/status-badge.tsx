@@ -1,4 +1,4 @@
-import { DroneIcon } from "lucide-react";
+import { CheckIcon, XIcon } from "lucide-react";
 
 import { cn } from "@shared/shadcn/utils";
 import type { Outcome } from "@type/command";
@@ -29,18 +29,19 @@ export function OutcomeBadge({ outcome, className }: { outcome: Outcome; classNa
     );
 }
 
-/** Icon-only so it fits a table column; the label is kept for assistive tech. */
-export function AerialBadge({ aerial, className }: { aerial: boolean; className?: string }) {
-    return aerial ? (
-        <Badge title="Aerial unit deployed" className={cn("p-1.5", className)}>
-            <DroneIcon />
-            <span className="sr-only">Aerial unit deployed</span>
-        </Badge>
-    ) : (
-        <Badge variant="ghost" title="Aerial unit not needed" className={className}>
-            <span aria-hidden="true">—</span>
-            <span className="sr-only">Aerial unit not needed</span>
-        </Badge>
+/** A tick or a cross for whether an aerial unit went up; the label is kept for assistive tech. */
+export function AerialMark({ aerial, className }: { aerial: boolean; className?: string }) {
+    const label = aerial ? "Aerial unit deployed" : "Aerial unit not needed";
+    const Icon = aerial ? CheckIcon : XIcon;
+
+    return (
+        <span title={label} className={cn("inline-flex", className)}>
+            <Icon
+                aria-hidden="true"
+                className={cn("size-4", aerial ? "text-success" : "text-muted-foreground-soft")}
+            />
+            <span className="sr-only">{label}</span>
+        </span>
     );
 }
 

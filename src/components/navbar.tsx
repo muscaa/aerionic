@@ -175,6 +175,11 @@ export interface NavbarProps {
     controls?: React.ReactNode;
     /** Feeds both the desktop row and the mobile panel; defaults to the marketing links. */
     links?: readonly NavLink[];
+    /**
+     * `center` spreads logo, links and controls apart; `start` sets the links
+     * beside the logo, so controls that change width don't shift them.
+     */
+    linksAlign?: "center" | "start";
     className?: string;
 }
 
@@ -195,19 +200,21 @@ export function Navbar(props: NavbarProps) {
     return (
         <NavbarRoot>
             <NavbarContent className={props.className}>
-                {
-                    props.left ?? (
-                        <Logo
-                            render={(
-                                <Link to="/" aria-label="Aerionic — home" />
-                            )}
-                        />
-                    )
-                }
+                <div className={cn("contents", props.linksAlign === "start" && "flex items-center gap-14")}>
+                    {
+                        props.left ?? (
+                            <Logo
+                                render={(
+                                    <Link to="/" aria-label="Aerionic — home" />
+                                )}
+                            />
+                        )
+                    }
 
-                {/* Both slots fold into the panel under `lg`. */}
-                <div className="max-lg:hidden">
-                    {props.middle ?? <NavbarLinks links={links} />}
+                    {/* Both slots fold into the panel under `lg`. */}
+                    <div className="max-lg:hidden">
+                        {props.middle ?? <NavbarLinks links={links} />}
+                    </div>
                 </div>
 
                 <div className="flex items-center gap-3">

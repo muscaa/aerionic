@@ -13,7 +13,6 @@ export function PropertyCover({ property }: { property: Property }) {
                     items={[
                         { term: "Property", detail: <span className="font-mono">{property.id}</span> },
                         { term: "Type", detail: property.kind },
-                        { term: "Monitoring", detail: "24 / 7" },
                         { term: "Footage kept", detail: `${property.retentionDays} days` },
                         { term: "Customer since", detail: property.customerSince },
                     ]}

@@ -13,3 +13,4 @@ export {
 export { FormSuccess } from "./form-success";
 export { Shot, ShotImage } from "./shot";
 export { DescriptionList, type DescriptionListItem } from "./description-list";
+export { PasswordField } from "./password-field";

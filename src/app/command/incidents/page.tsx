@@ -5,7 +5,7 @@ import { parseIncidentFilters } from "@shared/incidents";
 import { pageMetadata } from "@shared/seo";
 import { Main } from "@/components/main";
 import { Section } from "@/components/section";
-import { CommandHeader, IncidentBrowser } from "@/components/sections/command";
+import { IncidentBrowser } from "@/components/sections/command";
 
 export const metadata: Metadata = pageMetadata({
     title: "Incidents",
@@ -22,12 +22,7 @@ export default async function Page({ searchParams }: PageProps<"/command/inciden
 
     return (
         <Main>
-            <Section spacing="half" className="grid gap-10 lg:gap-12">
-                <CommandHeader
-                    eyebrow={property.name}
-                    title="Incidents"
-                    description="Every incident recorded at this property, newest first. Open one for its full timeline and evidence."
-                />
+            <Section spacing="half">
                 <IncidentBrowser
                     incidents={incidents}
                     initialFilters={filters}
