@@ -21,6 +21,19 @@ export function BaseLayout(props: LayoutProps) {
 
 export { NavbarLayout }
 
+/**
+ * Shell for the owner portal under `/command`. Its own navbar isn't built yet,
+ * so for now this only supplies the scroll container the root layout's
+ * `overflow-hidden` body relies on.
+ */
+export function CommandLayout(props: LayoutProps) {
+    return (
+        <div className="flex flex-col max-h-full overflow-y-auto">
+            {props.children}
+        </div>
+    );
+}
+
 export function DefaultNavbarLayout(props: LayoutProps) {
     return (
         <NavbarLayout
