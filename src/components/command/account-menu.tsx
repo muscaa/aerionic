@@ -66,8 +66,7 @@ export function AccountMenu({ name, email, company, className }: AccountMenuProp
                     </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                {/* TODO: switch to a typed `to` once the account page exists */}
-                <DropdownMenuItem render={<Link href="/command/account" />}>
+                <DropdownMenuItem render={<Link to="/command/account" />}>
                     <UserRoundCogIcon />
                     Account settings
                 </DropdownMenuItem>

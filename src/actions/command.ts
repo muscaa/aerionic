@@ -7,6 +7,11 @@ import { redirect } from "@shared/routing";
 
 const propertySchema = z.string();
 
+const notificationSchema = z.object({
+    key: z.enum(["incidentOpened", "passedToPolice", "weeklySummary"]),
+    enabled: z.boolean(),
+});
+
 /**
  * Switches the property the portal shows. Setting the cookie from an action
  * re-renders the current route, so the page and navbar pick it up together.
@@ -27,6 +32,17 @@ export async function selectProperty(id: unknown) {
         secure: process.env.NODE_ENV === "production",
         maxAge: 60 * 60 * 24 * 365,
     });
+}
+
+/**
+ * Turns one email notification on or off. Validated, but nothing is stored
+ * yet; the demo account always comes back with its defaults.
+ */
+export async function updateNotificationPreference(key: unknown, enabled: unknown) {
+    const result = notificationSchema.safeParse({ key, enabled });
+    if (!result.success) return;
+
+    // TODO: persist result.data against the signed-in owner once a backend exists.
 }
 
 /**
