@@ -125,10 +125,13 @@ function BurgerButton({
  */
 function NavbarMenuPanel({
     links,
+    actions,
     open,
     onNavigate,
 }: {
     links: readonly NavLink[];
+    /** The bar's `right` slot, stacked full-width under the links. */
+    actions?: React.ReactNode;
     open: boolean;
     onNavigate: () => void;
 }) {
@@ -140,7 +143,7 @@ function NavbarMenuPanel({
             inert={!open}
             className={cn(
                 "absolute inset-x-0 top-full overflow-hidden bg-card transition-[max-height] duration-400 ease-brand lg:hidden",
-                open ? "max-h-96 border-b border-border" : "max-h-0"
+                open ? "max-h-[32rem] border-b border-border" : "max-h-0"
             )}
         >
             <div className="flex flex-col py-2">
@@ -162,6 +165,11 @@ function NavbarMenuPanel({
                     </TextLink>
                 ))}
             </div>
+            {actions && (
+                <div className="grid gap-3 border-t border-border-soft px-6 pt-5 pb-6 *:w-full">
+                    {actions}
+                </div>
+            )}
         </div>
     );
 }
@@ -169,7 +177,7 @@ function NavbarMenuPanel({
 export interface NavbarProps {
     left?: React.ReactNode;
     middle?: React.ReactNode;
-    /** Folds away under `lg`, like the links. */
+    /** Actions beside the links; under `lg` they move to the bottom of the menu panel. */
     right?: React.ReactNode;
     /** Feeds both the desktop row and the mobile panel; defaults to the marketing links. */
     links?: readonly NavLink[];
@@ -203,14 +211,14 @@ export function Navbar(props: NavbarProps) {
                     )
                 }
 
-                {/* Both slots fold into the panel under `lg`. */}
+                {/* Both slots fold into the menu panel under `lg`. */}
                 <div className="max-lg:hidden">
                     {props.middle ?? <NavbarLinks links={links} />}
                 </div>
 
                 <div className="flex items-center gap-3">
                     {props.right && (
-                        <div className="max-lg:hidden">{props.right}</div>
+                        <div className="flex items-center gap-3 max-lg:hidden">{props.right}</div>
                     )}
                     <BurgerButton open={open} onToggle={() => setOpen((v) => !v)} />
                 </div>
@@ -218,6 +226,7 @@ export function Navbar(props: NavbarProps) {
 
             <NavbarMenuPanel
                 links={links}
+                actions={props.right}
                 open={open}
                 onNavigate={() => setOpen(false)}
             />

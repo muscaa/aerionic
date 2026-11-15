@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, LogInIcon } from "lucide-react";
 import { Link } from "../link";
 import {
     Navbar,
@@ -83,15 +83,31 @@ export function DefaultNavbarLayout(props: LayoutProps) {
             nav={(
                 <Navbar
                     right={(
-                        <Button
-                            size="lg"
-                            render={(
-                                <Link to="/contact">
-                                    Discuss your site
-                                    <ArrowRightIcon data-icon="inline-end" />
-                                </Link>
-                            )}
-                        />
+                        <>
+                            {/* TODO: once auth exists, /command redirects signed-out visitors to /login */}
+                            <Button
+                                variant="outline"
+                                size="lg"
+                                aria-label="Owner portal"
+                                className="lg:max-xl:w-14 lg:max-xl:px-0 lg:max-xl:has-data-[icon=inline-start]:pl-0"
+                                render={(
+                                    <Link to="/command">
+                                        <LogInIcon data-icon="inline-start" />
+                                        {/* icon-only between lg and xl, where the bar runs out of room */}
+                                        <span className="lg:max-xl:sr-only">Owner portal</span>
+                                    </Link>
+                                )}
+                            />
+                            <Button
+                                size="lg"
+                                render={(
+                                    <Link to="/contact">
+                                        Discuss your site
+                                        <ArrowRightIcon data-icon="inline-end" />
+                                    </Link>
+                                )}
+                            />
+                        </>
                     )}
                 />
             )}
