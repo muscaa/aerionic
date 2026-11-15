@@ -1,34 +1,43 @@
 import { cn } from "@shared/shadcn/utils";
 import { formatDate, formatTimeSeconds } from "@shared/format";
 import { hash, seeded } from "@shared/random";
-import type { Incident } from "@type/command";
 
 const WIDTH = 800;
 const HEIGHT = 450;
 
 export interface CctvStillProps {
-    incident: Incident;
+    /** Seeds the scene, so an incident always shows the same frame. */
+    id: string;
+    cameraId: string;
+    zone: string;
+    /** Epoch milliseconds, stamped in the corner. */
+    at: number;
+    /** A vehicle rather than a person in the frame. */
+    vehicle?: boolean;
+    /** The drone's thermal view: greyscale, with tracking brackets instead of the detection box. */
+    aerial?: boolean;
+    /** Bottom-right stamp; a still unless the feed is live. */
+    status?: "STILL" | "LIVE";
     className?: string;
 }
 
 /**
- * A stand-in still from the incident's camera — fence line, lamp, the subject
+ * A stand-in frame from the incident's camera — fence line, lamp, the subject
  * and its detection box — drawn from the incident's id so it never changes.
- * Replace with the real frame once footage is served.
+ * Replace with the real feed once footage is served.
  */
-export function CctvStill({ incident, className }: CctvStillProps) {
-    const random = seeded(hash(incident.id));
+export function CctvStill({ id, cameraId, zone, at, vehicle, aerial, status = "STILL", className }: CctvStillProps) {
+    const random = seeded(hash(id));
     const horizon = HEIGHT * 0.5;
     const x = WIDTH * (0.3 + random() * 0.4);
-    const vehicle = incident.outcome === "Authorised vehicle";
-    const ids = { sky: `sky-${incident.id}`, glow: `glow-${incident.id}` };
+    const ids = { sky: `sky-${id}${aerial ? "-uav" : ""}`, glow: `glow-${id}${aerial ? "-uav" : ""}` };
 
     return (
         <svg
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             preserveAspectRatio="xMidYMid slice"
             aria-hidden="true"
-            className={cn("block size-full", className)}
+            className={cn("block size-full", aerial && "contrast-125 grayscale", className)}
         >
             <defs>
                 <linearGradient id={ids.sky} x1="0" y1="0" x2="0" y2="1">
@@ -78,28 +87,37 @@ export function CctvStill({ incident, className }: CctvStillProps) {
                 </g>
             )}
 
-            {/* detection box */}
-            <rect
-                x={x - 34}
-                y={horizon + 2}
-                width={68}
-                height={96}
-                fill="none"
-                strokeWidth={2}
-                strokeDasharray="6 4"
-                className="stroke-warning"
-            />
+            {aerial ? (
+                // tracking brackets: four corners around the subject
+                <g fill="none" strokeWidth={2.5} className="stroke-foreground">
+                    <path d={`M${x - 34},${horizon + 18} V${horizon + 2} H${x - 18}`} />
+                    <path d={`M${x + 18},${horizon + 2} H${x + 34} V${horizon + 18}`} />
+                    <path d={`M${x - 34},${horizon + 82} V${horizon + 98} H${x - 18}`} />
+                    <path d={`M${x + 18},${horizon + 98} H${x + 34} V${horizon + 82}`} />
+                </g>
+            ) : (
+                <rect
+                    x={x - 34}
+                    y={horizon + 2}
+                    width={68}
+                    height={96}
+                    fill="none"
+                    strokeWidth={2}
+                    strokeDasharray="6 4"
+                    className="stroke-warning"
+                />
+            )}
 
             <g className="fill-foreground font-mono text-[15px] tracking-[0.08em]">
                 <text x={22} y={34}>
-                    {incident.cameraId} · {incident.zone.toUpperCase()}
+                    {aerial ? "UAV · THERMAL" : `${cameraId} · ${zone.toUpperCase()}`}
                 </text>
                 <text x={WIDTH - 22} y={34} textAnchor="end">
-                    {formatDate(incident.at)} {formatTimeSeconds(incident.at)}
+                    {formatDate(at)} {formatTimeSeconds(at)}
                 </text>
-                <circle cx={WIDTH - 92} cy={HEIGHT - 27} r={5} className="fill-destructive" />
+                <circle cx={WIDTH - (status === "LIVE" ? 82 : 92)} cy={HEIGHT - 27} r={5} className="fill-destructive" />
                 <text x={WIDTH - 22} y={HEIGHT - 22} textAnchor="end">
-                    STILL
+                    {status}
                 </text>
             </g>
         </svg>

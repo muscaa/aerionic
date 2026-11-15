@@ -1,7 +1,7 @@
 import { CheckIcon, XIcon } from "lucide-react";
 
 import { cn } from "@shared/shadcn/utils";
-import type { Outcome } from "@type/command";
+import type { CameraState, DroneStage, Outcome, SiteStatus } from "@type/command";
 import { Badge } from "@/components/ui/badge";
 
 /** The compact padding badges take inside table rows and list items. */
@@ -45,11 +45,62 @@ export function AerialMark({ aerial, className }: { aerial: boolean; className?:
     );
 }
 
-export function OnlineBadge({ online, className }: { online: boolean; className?: string }) {
+const CAMERA_TONES = {
+    Online: "success",
+    Degraded: "warning",
+    Offline: "destructive",
+} as const satisfies Record<CameraState, "success" | "warning" | "destructive">;
+
+export function CameraStateBadge({ state, className }: { state: CameraState; className?: string }) {
     return (
-        <Badge variant={online ? "success" : "warning"} className={cn(COMPACT, className)}>
+        <Badge variant={CAMERA_TONES[state]} className={cn(COMPACT, className)}>
             <StatusDot />
-            {online ? "Online" : "Offline"}
+            {state}
+        </Badge>
+    );
+}
+
+const SITE_STATUS = {
+    monitoring: { label: "Monitoring", variant: "success" },
+    attention: { label: "Needs attention", variant: "warning" },
+    paused: { label: "Intake paused", variant: "outline" },
+} as const satisfies Record<SiteStatus, { label: string; variant: "success" | "warning" | "outline" }>;
+
+/** A site's status; an incident in progress outranks whatever it is normally. */
+export function SiteStatusBadge({ status, live, className }: { status: SiteStatus; live?: boolean; className?: string }) {
+    if (live) {
+        return (
+            <Badge variant="destructive" className={cn(COMPACT, className)}>
+                <StatusDot />
+                Active incident
+            </Badge>
+        );
+    }
+    const { label, variant } = SITE_STATUS[status];
+    return (
+        <Badge variant={variant} className={cn(COMPACT, className)}>
+            {variant !== "outline" && <StatusDot />}
+            {label}
+        </Badge>
+    );
+}
+
+const DRONE_STAGE = {
+    idle: { label: "Standby", variant: "outline" },
+    requested: { label: "Requested", variant: "warning" },
+    acknowledged: { label: "Acknowledged", variant: "default" },
+    airborne: { label: "On scene", variant: "success" },
+} as const satisfies Record<DroneStage, { label: string; variant: "outline" | "warning" | "default" | "success" }>;
+
+export function droneStageLabel(stage: DroneStage) {
+    return DRONE_STAGE[stage].label;
+}
+
+export function DroneStageBadge({ stage, className }: { stage: DroneStage; className?: string }) {
+    const { label, variant } = DRONE_STAGE[stage];
+    return (
+        <Badge variant={variant} className={cn(COMPACT, className)}>
+            {label}
         </Badge>
     );
 }

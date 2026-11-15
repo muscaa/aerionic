@@ -12,6 +12,7 @@ const badgeVariants = cva(
                 default: "border-accent-foreground/30 bg-primary/12 px-3.5 py-2 font-mono text-label text-accent-foreground supports-backdrop-filter:backdrop-blur-sm",
                 success: "border-color2-line bg-color2-background px-3.5 py-2 font-mono text-label text-success",
                 warning: "border-color3-line bg-color3-background px-3.5 py-2 font-mono text-label text-warning",
+                destructive: "border-color4-line bg-color4-background px-3.5 py-2 font-mono text-label text-destructive",
                 outline: "border-border-soft px-2.5 py-1.5 font-mono text-label text-muted-foreground [a&]:hover:border-border [a&]:hover:text-foreground",
                 chip: "border-border px-4.5 py-3 text-sm normal-case text-foreground-soft [&>svg]:size-4! [&>svg]:text-primary [a&]:hover:-translate-y-0.5 [a&]:hover:border-input-hover [a&]:hover:bg-primary/6 [a&]:hover:text-foreground",
                 ghost: "border-transparent px-0 py-0 font-mono text-label text-muted-foreground-soft [a&]:hover:text-foreground",

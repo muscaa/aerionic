@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, FileDownIcon } from "lucide-react";
 
-import { getIncident, getOwner } from "@server/command";
+import {
+    getIncident,
+    getLiveIncident,
+    getServerTime,
+    getSite,
+    getViewer,
+} from "@server/command";
 import { formatDate, formatTime } from "@shared/format";
-import { incidentTimelineToCsv } from "@shared/incidents";
+import { incidentEvidencePack, incidentTimelineToCsv } from "@shared/incidents";
 import { pageMetadata } from "@shared/seo";
 import { DownloadButton } from "@/components/download-button";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +20,7 @@ import {
     IncidentFootage,
     IncidentOutcome,
     IncidentTimelineCard,
+    LiveIncidentView,
 } from "@/components/sections/command/incident";
 
 type Props = PageProps<"/command/incidents/[id]">;
@@ -29,8 +36,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
     const { id } = await params;
-    const owner = await getOwner();
-    const incident = await getIncident(owner, decodeURIComponent(id));
+    const viewer = await getViewer();
+    const ref = decodeURIComponent(id);
+
+    // still open: the response workspace, read-only for owners
+    const live = await getLiveIncident(viewer, ref);
+    if (live) {
+        const site = getSite(viewer, live.propertyId);
+        if (!site) notFound();
+        return <LiveIncidentView incident={live} site={site} now={await getServerTime()} readOnly={viewer.role === "owner"} />;
+    }
+
+    const incident = await getIncident(viewer, ref);
     if (!incident) notFound();
 
     return (
@@ -44,6 +61,17 @@ export default async function Page({ params }: Props) {
                         <Badge variant={incident.status === "Closed" ? "outline" : "success"} className="h-10">
                             {incident.status}
                         </Badge>
+                        {incident.test && <Badge variant="outline" className="h-10">Test</Badge>}
+                        <DownloadButton
+                            variant="outline"
+                            size="sm"
+                            filename={`${incident.id.toLowerCase()}-evidence-pack.txt`}
+                            content={incidentEvidencePack(incident)}
+                            mimeType="text/plain;charset=utf-8"
+                        >
+                            <FileDownIcon data-icon="inline-start" />
+                            Evidence pack
+                        </DownloadButton>
                         <DownloadButton
                             variant="outline"
                             size="sm"
@@ -60,7 +88,7 @@ export default async function Page({ params }: Props) {
             <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,21.25rem)]">
                 <div className="grid min-w-0 gap-5">
                     <IncidentFootage incident={incident} />
-                    <IncidentTimelineCard incident={incident} />
+                    <IncidentTimelineCard events={incident.events} />
                 </div>
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-1">
                     <IncidentOutcome incident={incident} />

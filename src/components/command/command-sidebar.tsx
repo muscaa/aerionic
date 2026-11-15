@@ -1,8 +1,16 @@
 "use client";
 
-import { LayoutDashboardIcon, PhoneIcon, SirenIcon } from "lucide-react";
+import {
+    BuildingIcon,
+    FolderArchiveIcon,
+    LayoutDashboardIcon,
+    ListIcon,
+    PhoneIcon,
+    Settings2Icon,
+    SirenIcon,
+} from "lucide-react";
 
-import type { Owner } from "@type/command";
+import type { Viewer } from "@type/command";
 import { Link } from "@/components/link";
 import { Logo } from "@/components/logo";
 import {
@@ -22,24 +30,36 @@ import { NavMain, type NavItem } from "./nav-main";
 import { NavUser } from "./nav-user";
 import { PropertySwitcher } from "./property-switcher";
 
-const NAV_ITEMS = [
-    { title: "Overview", to: "/command", icon: LayoutDashboardIcon, exact: true },
-    { title: "Incidents", to: "/command/incidents", icon: SirenIcon },
-] as const satisfies readonly NavItem[];
-
 // TODO: replace with the real control room line before launch.
 const CONTROL_ROOM = { display: "0800 000 0000", tel: "+448000000000" } as const;
 
+const OWNER_NAV = [
+    { title: "Overview", to: "/command", icon: LayoutDashboardIcon, exact: true },
+    { title: "Incidents", to: "/command/incidents", icon: ListIcon },
+    { title: "Evidence", to: "/command/evidence", icon: FolderArchiveIcon },
+] as const satisfies readonly NavItem[];
+
 export interface CommandSidebarProps {
-    owner: Owner;
-    activePropertyId: string;
+    viewer: Viewer;
+    /** The owner's selected property; unused for operators, who see every site. */
+    activePropertyId?: string;
+    /** Incidents open right now, shown beside "Active incidents". */
+    liveCount: number;
 }
 
 /**
- * The portal's navigation: brand, the property everything is scoped to, the
- * pages, the control room line, and the signed-in owner.
+ * The portal's navigation. Owners get their property switcher and pages about
+ * their own sites; operators get the workspace console.
  */
-export function CommandSidebar({ owner, activePropertyId }: CommandSidebarProps) {
+export function CommandSidebar({ viewer, activePropertyId, liveCount }: CommandSidebarProps) {
+    const operatorNav: NavItem[] = [
+        { title: "Overview", to: "/command", icon: LayoutDashboardIcon, exact: true },
+        { title: "Active incidents", to: "/command/active", icon: SirenIcon, badge: liveCount },
+        { title: "Incidents", to: "/command/incidents", icon: ListIcon },
+        { title: "Sites", to: "/command/sites", icon: BuildingIcon },
+        { title: "Evidence", to: "/command/evidence", icon: FolderArchiveIcon },
+    ];
+
     return (
         <Sidebar collapsible="icon">
             {/* same height as the page's top bar, so their bottom edges line up */}
@@ -58,43 +78,56 @@ export function CommandSidebar({ owner, activePropertyId }: CommandSidebarProps)
             </SidebarHeader>
 
             <SidebarContent>
-                <SidebarGroup>
-                    <SidebarGroupLabel>Property</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <PropertySwitcher
-                            properties={owner.properties.map(({ id, name, kind }) => ({ id, name, kind }))}
-                            activeId={activePropertyId}
+                {viewer.role === "owner" ? (
+                    <>
+                        <SidebarGroup>
+                            <SidebarGroupLabel>Property</SidebarGroupLabel>
+                            <SidebarGroupContent>
+                                <PropertySwitcher
+                                    properties={viewer.user.properties.map(({ id, name, kind }) => ({ id, name, kind }))}
+                                    activeId={activePropertyId ?? viewer.user.properties[0].id}
+                                />
+                            </SidebarGroupContent>
+                        </SidebarGroup>
+                        <NavMain label="Portal" items={OWNER_NAV} />
+                    </>
+                ) : (
+                    <>
+                        <NavMain label="Workspace" items={operatorNav} />
+                        <NavMain
+                            label="Admin"
+                            items={[{ title: "Settings", to: "/command/settings", icon: Settings2Icon }]}
                         />
-                    </SidebarGroupContent>
-                </SidebarGroup>
+                    </>
+                )}
 
-                <NavMain label="Portal" items={NAV_ITEMS} />
-
-                <SidebarGroup className="mt-auto">
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    size="lg"
-                                    tooltip={`Control room · ${CONTROL_ROOM.display}`}
-                                    render={<Link href={`tel:${CONTROL_ROOM.tel}`} />}
-                                >
-                                    <PhoneIcon />
-                                    <span className="grid gap-0.5 leading-tight">
-                                        <span>Control room</span>
-                                        <span className="font-mono text-label text-muted-foreground-soft">
-                                            {CONTROL_ROOM.display}
+                {viewer.role === "owner" && (
+                    <SidebarGroup className="mt-auto">
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        size="lg"
+                                        tooltip={`Control room · ${CONTROL_ROOM.display}`}
+                                        render={<Link href={`tel:${CONTROL_ROOM.tel}`} />}
+                                    >
+                                        <PhoneIcon />
+                                        <span className="grid gap-0.5 leading-tight">
+                                            <span>Control room</span>
+                                            <span className="font-mono text-label text-muted-foreground-soft">
+                                                {CONTROL_ROOM.display}
+                                            </span>
                                         </span>
-                                    </span>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                )}
             </SidebarContent>
 
             <SidebarFooter className="border-t border-sidebar-border">
-                <NavUser name={owner.name} email={owner.email} />
+                <NavUser viewer={viewer} />
             </SidebarFooter>
 
             <SidebarRail />

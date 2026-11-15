@@ -10,6 +10,7 @@ import {
     SidebarGroupContent,
     SidebarGroupLabel,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar,
@@ -21,6 +22,8 @@ export interface NavItem {
     icon: LucideIcon;
     /** Only active on this exact path, not on the routes nested under it. */
     exact?: boolean;
+    /** A count beside the title, e.g. live incidents; hidden at zero. */
+    badge?: number;
 }
 
 export interface NavMainProps {
@@ -37,7 +40,7 @@ export function NavMain({ label, items }: NavMainProps) {
             <SidebarGroupLabel>{label}</SidebarGroupLabel>
             <SidebarGroupContent>
                 <SidebarMenu>
-                    {items.map(({ title, to, icon: Icon, exact }) => {
+                    {items.map(({ title, to, icon: Icon, exact, badge }) => {
                         const active = exact ? pathname === to : pathname.startsWith(to);
                         return (
                             <SidebarMenuItem key={to}>
@@ -55,6 +58,11 @@ export function NavMain({ label, items }: NavMainProps) {
                                     <Icon />
                                     <span>{title}</span>
                                 </SidebarMenuButton>
+                                {!!badge && (
+                                    <SidebarMenuBadge className="top-2! border border-color4-line bg-color4-background text-destructive peer-data-active/menu-button:text-destructive">
+                                        {badge}
+                                    </SidebarMenuBadge>
+                                )}
                             </SidebarMenuItem>
                         );
                     })}

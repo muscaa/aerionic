@@ -11,7 +11,7 @@ import {
     ItemMedia,
     ItemTitle,
 } from "@/components/ui/item";
-import { OnlineBadge } from "../shared";
+import { CameraStateBadge } from "../shared";
 
 export function PropertyCameras({ property }: { property: Property }) {
     const { cameras } = property;
@@ -30,10 +30,10 @@ export function PropertyCameras({ property }: { property: Property }) {
                             </ItemMedia>
                             <ItemContent>
                                 <ItemTitle>{camera.zone}</ItemTitle>
-                                <ItemDescription>{camera.id}</ItemDescription>
+                                <ItemDescription>{camera.id} · {camera.model}</ItemDescription>
                             </ItemContent>
                             <ItemActions>
-                                <OnlineBadge online={camera.online} />
+                                <CameraStateBadge state={camera.state} />
                             </ItemActions>
                         </Item>
                     ))}

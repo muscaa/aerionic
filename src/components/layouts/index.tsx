@@ -10,7 +10,7 @@ import { CommandSidebar, CommandSiteHeader } from "../command";
 import { SidebarInset, SidebarProvider } from "../ui/sidebar";
 import { Logo } from "../logo";
 import { AuthHero } from "../sections/auth";
-import type { Owner } from "@type/command";
+import type { Viewer } from "@type/command";
 
 export interface LayoutProps {
     children: React.ReactNode;
@@ -27,8 +27,11 @@ export function BaseLayout(props: LayoutProps) {
 export { NavbarLayout }
 
 export interface CommandSidebarLayoutProps extends LayoutProps {
-    owner: Owner;
-    activePropertyId: string;
+    viewer: Viewer;
+    /** The owner's selected property; operators see every site. */
+    activePropertyId?: string;
+    /** Incidents open right now, badged in the sidebar. */
+    liveCount: number;
     /** From the sidebar's own cookie, so a collapsed sidebar stays collapsed on reload. */
     sidebarOpen: boolean;
 }
@@ -37,7 +40,7 @@ export interface CommandSidebarLayoutProps extends LayoutProps {
  * The owner portal under `/command`: a collapsible sidebar, and the page
  * scrolling beside it under a sticky top bar.
  */
-export function CommandSidebarLayout({ owner, activePropertyId, sidebarOpen, children }: CommandSidebarLayoutProps) {
+export function CommandSidebarLayout({ viewer, activePropertyId, liveCount, sidebarOpen, children }: CommandSidebarLayoutProps) {
     return (
         <SidebarProvider
             defaultOpen={sidebarOpen}
@@ -45,10 +48,10 @@ export function CommandSidebarLayout({ owner, activePropertyId, sidebarOpen, chi
             style={{ "--sidebar-width": "18rem" } as React.CSSProperties}
             className="h-svh min-h-0"
         >
-            <CommandSidebar owner={owner} activePropertyId={activePropertyId} />
+            <CommandSidebar viewer={viewer} activePropertyId={activePropertyId} liveCount={liveCount} />
             <SidebarInset className="min-h-0 overflow-y-auto">
                 <CommandSiteHeader />
-                <div className="mx-auto flex w-full max-w-wrap flex-1 flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
+                <div className="flex w-full flex-1 flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
                     {children}
                 </div>
             </SidebarInset>

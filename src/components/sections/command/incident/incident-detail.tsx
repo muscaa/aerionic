@@ -30,7 +30,14 @@ export function IncidentFootage({ incident }: { incident: Incident }) {
                     ratio="16/9"
                     className="border-0 bg-background"
                 >
-                    <CctvStill incident={incident} className="absolute inset-0" />
+                    <CctvStill
+                        id={incident.id}
+                        cameraId={incident.cameraId}
+                        zone={incident.zone}
+                        at={incident.at}
+                        vehicle={incident.outcome === "Authorised vehicle"}
+                        className="absolute inset-0"
+                    />
                 </Shot>
                 {/* TODO: play the clip once footage is served */}
                 <Button
@@ -48,14 +55,14 @@ export function IncidentFootage({ incident }: { incident: Incident }) {
     );
 }
 
-export function IncidentTimelineCard({ incident }: { incident: Incident }) {
+export function IncidentTimelineCard({ events }: { events: Incident["events"] }) {
     return (
         <Card size="sm">
             <CardHeader className="border-b border-border-soft">
                 <CardTitle>Timeline</CardTitle>
             </CardHeader>
             <CardContent>
-                <IncidentTimeline events={incident.events} />
+                <IncidentTimeline events={events} />
             </CardContent>
         </Card>
     );

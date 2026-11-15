@@ -12,6 +12,7 @@ import {
     incidentsToCsv,
 } from "@shared/incidents";
 import { toHref } from "@shared/routing";
+import { cn } from "@shared/shadcn/utils";
 import {
     INCIDENT_PERIODS,
     OUTCOMES,
@@ -56,8 +57,10 @@ export interface IncidentBrowserProps {
     incidents: readonly Incident[];
     /** From the URL, so a refresh or a trip back from an incident keeps them. */
     initialFilters: IncidentFilters;
-    /** Used to name the export, e.g. `P-ARD`. */
-    propertyId: string;
+    /** Used to name the export, e.g. `P-ARD`, or `all-sites`. */
+    exportName: string;
+    /** More than one adds a site filter and column, for views across the workspace. */
+    sites?: readonly { id: string; name: string }[];
 }
 
 /**
@@ -65,7 +68,9 @@ export interface IncidentBrowserProps {
  * property's full record, and each change is mirrored into the URL without a
  * navigation.
  */
-export function IncidentBrowser({ incidents, initialFilters, propertyId }: IncidentBrowserProps) {
+export function IncidentBrowser({ incidents, initialFilters, exportName, sites = [] }: IncidentBrowserProps) {
+    const multi = sites.length > 1;
+    const siteItems = [{ value: "all", label: "All sites" }, ...sites.map((s) => ({ value: s.id, label: s.name }))];
     const [filters, setFilters] = useState(initialFilters);
     const [now] = useState(() => Date.now());
 
@@ -86,7 +91,7 @@ export function IncidentBrowser({ incidents, initialFilters, propertyId }: Incid
     }
 
     function exportCsv() {
-        downloadFile(`aerionic-${propertyId.toLowerCase()}-incidents.csv`, incidentsToCsv(results));
+        downloadFile(`aerionic-${exportName.toLowerCase()}-incidents.csv`, incidentsToCsv(results));
     }
 
     return (
@@ -108,7 +113,12 @@ export function IncidentBrowser({ incidents, initialFilters, propertyId }: Incid
 
             <div
                 role="search"
-                className="grid grid-cols-2 items-end gap-4 border-b border-border-soft px-(--card-spacing) py-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+                className={cn(
+                    "grid grid-cols-2 items-end gap-4 border-b border-border-soft px-(--card-spacing) py-5",
+                    multi
+                        ? "xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+                        : "xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+                )}
             >
                 <Field className="col-span-2 xl:col-span-1">
                     <FieldLabel htmlFor="incident-search">Search</FieldLabel>
@@ -126,6 +136,30 @@ export function IncidentBrowser({ incidents, initialFilters, propertyId }: Incid
                         />
                     </InputGroup>
                 </Field>
+
+                {multi && (
+                    <Field className="col-span-2 xl:col-span-1">
+                        <FieldLabel htmlFor="incident-site">Site</FieldLabel>
+                        <Select
+                            items={siteItems}
+                            value={filters.site}
+                            onValueChange={(value) => update({ site: String(value ?? "all") })}
+                        >
+                            <SelectTrigger id="incident-site">
+                                <SelectValue>
+                                    {(value: string) => <TruncatedLabel items={siteItems} value={value} />}
+                                </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                                {siteItems.map((item) => (
+                                    <SelectItem key={item.value} value={item.value}>
+                                        {item.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </Field>
+                )}
 
                 <Field>
                     <FieldLabel htmlFor="incident-outcome">Outcome</FieldLabel>
@@ -183,6 +217,7 @@ export function IncidentBrowser({ incidents, initialFilters, propertyId }: Incid
 
             <IncidentTable
                 incidents={results}
+                showProperty={multi}
                 className="[&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)"
                 // unfiltered and empty means nothing is on record; the table says so itself
                 empty={filtered && (

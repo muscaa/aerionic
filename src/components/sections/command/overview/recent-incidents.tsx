@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { IncidentTable } from "../shared";
 
-export function RecentIncidents({ incidents }: { incidents: readonly Incident[] }) {
+export interface RecentIncidentsProps {
+    incidents: readonly Incident[];
+    /** Adds the property column, for views spanning several sites. */
+    showProperty?: boolean;
+}
+
+export function RecentIncidents({ incidents, showProperty }: RecentIncidentsProps) {
     return (
         <Card size="sm" className="gap-0 pb-0">
             <CardHeader className="border-b border-border-soft">
@@ -28,6 +34,7 @@ export function RecentIncidents({ incidents }: { incidents: readonly Incident[] 
             {/* line the first and last columns up with the card's own inset */}
             <IncidentTable
                 incidents={incidents}
+                showProperty={showProperty}
                 className="[&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)"
             />
         </Card>

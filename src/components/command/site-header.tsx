@@ -13,11 +13,16 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 const SEGMENT_LABELS: Record<string, string> = {
+    active: "Active incidents",
     incidents: "Incidents",
+    sites: "Sites",
+    evidence: "Evidence",
+    settings: "Settings",
     account: "Account",
 };
 
@@ -40,7 +45,7 @@ export function CommandSiteHeader() {
     const crumbs = useCrumbs();
 
     return (
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border-soft bg-background/80 px-4 supports-backdrop-filter:backdrop-blur-md md:px-6">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border-soft bg-background/95 px-4 supports-backdrop-filter:backdrop-blur-md md:px-6">
             <SidebarTrigger className="-ml-2 px-0" />
             <Separator orientation="vertical" className="data-vertical:h-4 data-vertical:self-center" />
             <Breadcrumb>
@@ -64,6 +69,8 @@ export function CommandSiteHeader() {
                     })}
                 </BreadcrumbList>
             </Breadcrumb>
+            {/* TODO: drop once the portal runs on real data */}
+            <Badge variant="outline" className="ml-auto max-sm:hidden">Demo data</Badge>
         </header>
     );
 }

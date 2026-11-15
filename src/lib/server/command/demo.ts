@@ -6,6 +6,7 @@ import {
     type Evidence,
     type Incident,
     type IncidentEvent,
+    type Operator,
     type Outcome,
     type Owner,
     type Property,
@@ -28,11 +29,143 @@ const OUTCOME_WEIGHTS = [
 
 const DAY = 86_400_000;
 
-const camera = (index: number, zone: Camera["zone"]): Camera => ({
-    id: `CAM-${index}`,
-    zone,
-    online: true,
-});
+const camera = (
+    index: number,
+    zone: Camera["zone"],
+    model: string,
+    state: Camera["state"] = "Online"
+): Camera => ({ id: `CAM-${index}`, zone, model, state });
+
+const HIKVISION = "Hikvision DS-2CD2386G2-ISU";
+const AXIS = "Axis P1455-LE";
+const THERMAL = "Hikvision DS-2TD2628 thermal";
+
+/** Every site in the operator's workspace; owners see the ones their company owns. */
+export const DEMO_SITES: Property[] = [
+    {
+        id: "P-ARD",
+        name: "Ardley Distribution Park",
+        kind: "Logistics & warehouse",
+        address: "Ardley, Bicester OX27 7QT",
+        region: "Oxfordshire",
+        seed: 21,
+        road: "A43",
+        retentionDays: 60,
+        customerSince: "2025",
+        ownerCompany: "Ardley Estates Ltd",
+        status: "monitoring",
+        supervision: "24/7 remote monitoring",
+        aerialPartner: "Skyline Aerial Systems",
+        recording: "Continuous · 60 day retention",
+        connection: "Fibre + 4G failover",
+        cameras: [
+            camera(1, "Main gate", HIKVISION),
+            camera(2, "Trailer park", AXIS, "Degraded"),
+            camera(3, "North fence line", AXIS),
+            camera(4, "Loading bay", HIKVISION),
+        ],
+    },
+    {
+        id: "P-BLK",
+        name: "Blackthorn Vehicle Compound",
+        kind: "Vehicle compound",
+        address: "Blackthorn Rd, Bicester OX25 1TS",
+        region: "Oxfordshire",
+        seed: 44,
+        road: "A421",
+        retentionDays: 90,
+        customerSince: "2025",
+        ownerCompany: "Ardley Estates Ltd",
+        status: "monitoring",
+        supervision: "Night cover 18:00–06:00",
+        aerialPartner: "Skyline Aerial Systems",
+        recording: "Pre-event buffer ready",
+        connection: "Online",
+        cameras: [
+            camera(1, "Main gate", HIKVISION),
+            camera(2, "Car park", AXIS),
+            camera(3, "Rear compound", AXIS),
+        ],
+    },
+    {
+        id: "P-MST",
+        name: "Middleton Stoney",
+        kind: "Construction site",
+        address: "Middleton Stoney, Bicester OX25 4AE",
+        region: "Oxfordshire",
+        seed: 7,
+        road: "M40",
+        retentionDays: 30,
+        customerSince: "2026",
+        ownerCompany: "Stoney Developments Ltd",
+        status: "monitoring",
+        supervision: "Supervised field test",
+        aerialPartner: "External flight operator",
+        recording: "Pre-event buffer ready",
+        connection: "Online",
+        cameras: [camera(1, "Main gate", HIKVISION), camera(2, "East yard", HIKVISION)],
+    },
+    {
+        id: "P-KTP",
+        name: "Kirtlington Plant Depot",
+        kind: "Industrial site",
+        address: "Station Rd, Kirtlington OX5 3JQ",
+        region: "Oxfordshire",
+        seed: 63,
+        road: "B4030",
+        retentionDays: 30,
+        customerSince: "2025",
+        ownerCompany: "Kirtlington Plant Hire",
+        status: "attention",
+        supervision: "Out-of-hours cover",
+        aerialPartner: "External flight operator",
+        recording: "Pre-event buffer ready",
+        connection: "4G router · weak signal",
+        cameras: [
+            camera(1, "East yard", THERMAL),
+            camera(2, "Loading bay", AXIS, "Offline"),
+        ],
+    },
+    {
+        id: "P-WME",
+        name: "Weston Manor Estate",
+        kind: "Estate",
+        address: "Weston-on-the-Green OX25 3QL",
+        region: "Oxfordshire",
+        seed: 88,
+        road: "B430",
+        retentionDays: 14,
+        customerSince: "2026",
+        ownerCompany: "Weston Manor Trust",
+        status: "monitoring",
+        supervision: "Alarm-only overwatch",
+        aerialPartner: "External flight operator",
+        recording: "Pre-event buffer ready",
+        connection: "Online",
+        cameras: [camera(1, "Office entrance", HIKVISION), camera(2, "Car park", HIKVISION)],
+    },
+    {
+        id: "P-BCW",
+        name: "Banbury Cross Works",
+        kind: "Industrial site",
+        address: "Wildmere Rd, Banbury OX16 3JU",
+        region: "Oxfordshire",
+        seed: 105,
+        road: "A422",
+        retentionDays: 30,
+        customerSince: "2026",
+        ownerCompany: "Banbury Cross Manufacturing",
+        status: "paused",
+        supervision: "Commissioning",
+        aerialPartner: "Not configured",
+        recording: "Not configured",
+        connection: "Awaiting install",
+        cameras: [
+            camera(1, "Loading bay", THERMAL, "Offline"),
+            camera(2, "Rear compound", AXIS, "Offline"),
+        ],
+    },
+];
 
 export const DEMO_OWNER: Owner = {
     name: "Helen Marsh",
@@ -43,39 +176,14 @@ export const DEMO_OWNER: Owner = {
         passedToPolice: true,
         weeklySummary: false,
     },
-    properties: [
-        {
-            id: "P-ARD",
-            name: "Ardley Distribution Park",
-            kind: "Logistics & warehouse",
-            address: "Ardley, Bicester OX27 7QT",
-            seed: 21,
-            road: "A43",
-            retentionDays: 60,
-            customerSince: "2025",
-            cameras: [
-                camera(1, "Main gate"),
-                camera(2, "Trailer park"),
-                camera(3, "North fence line"),
-                camera(4, "Loading bay"),
-            ],
-        },
-        {
-            id: "P-BLK",
-            name: "Blackthorn Vehicle Compound",
-            kind: "Vehicle compound",
-            address: "Blackthorn Rd, Bicester OX25 1TS",
-            seed: 44,
-            road: "A421",
-            retentionDays: 90,
-            customerSince: "2025",
-            cameras: [
-                camera(1, "Main gate"),
-                camera(2, "Car park"),
-                camera(3, "Rear compound"),
-            ],
-        },
-    ],
+    properties: DEMO_SITES.filter((site) => site.ownerCompany === "Ardley Estates Ltd"),
+};
+
+export const DEMO_OPERATOR: Operator = {
+    name: "Stefan Hoffelner",
+    email: "stefan@aerionic.co.uk",
+    company: "Aerionic",
+    title: "Operator",
 };
 
 export function generateIncidents(property: Property): Incident[] {

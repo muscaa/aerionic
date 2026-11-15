@@ -50,7 +50,31 @@ export const INCIDENT_PERIODS = [
     { value: "90", label: "Last 90 days", days: 90 },
 ] as const;
 
+/** Who is looking at the portal. Owners see their own properties; operators run the whole workspace. */
+export const ROLES = ["owner", "operator"] as const;
+
+export const CAMERA_STATES = ["Online", "Degraded", "Offline"] as const;
+
+/** A site's standing status. "Active incident" is never stored — it's derived from the live incidents. */
+export const SITE_STATUSES = ["monitoring", "attention", "paused"] as const;
+
+/** How an operator classifies the camera event under review. */
+export const CLASSIFICATIONS = ["Person", "Vehicle", "Unknown", "False alarm"] as const;
+
+/** Requests that need the drone overhead. */
+export const DETERRENCE_REQUESTS = ["Spotlight", "Voice challenge", "Drone siren"] as const;
+
+/** Requests handled on the ground. */
+export const SITE_RESPONSE_REQUESTS = ["Site alarm", "Dispatch security", "Call police"] as const;
+
 export type Outcome = (typeof OUTCOMES)[number];
+export type Role = (typeof ROLES)[number];
+export type CameraState = (typeof CAMERA_STATES)[number];
+export type SiteStatus = (typeof SITE_STATUSES)[number];
+export type Classification = (typeof CLASSIFICATIONS)[number];
+export type DeterrenceRequest = (typeof DETERRENCE_REQUESTS)[number];
+export type SiteResponseRequest = (typeof SITE_RESPONSE_REQUESTS)[number];
+export type ResponseRequest = DeterrenceRequest | SiteResponseRequest;
 export type IncidentPeriod = (typeof INCIDENT_PERIODS)[number]["value"];
 export type IncidentType = (typeof INCIDENT_TYPES)[number];
 export type Zone = (typeof ZONES)[number];
@@ -59,7 +83,8 @@ export type PropertyKind = (typeof PROPERTY_KINDS)[number];
 export interface Camera {
     id: string;
     zone: Zone;
-    online: boolean;
+    state: CameraState;
+    model: string;
 }
 
 export interface Property {
@@ -73,6 +98,16 @@ export interface Property {
     cameras: Camera[];
     retentionDays: number;
     customerSince: string;
+    /** The company that owns the property, i.e. which owner account sees it. */
+    ownerCompany: string;
+    region: string;
+    status: SiteStatus;
+    /** Who watches the site, e.g. "24/7 remote monitoring". */
+    supervision: string;
+    /** Who flies the drone when one is requested. */
+    aerialPartner: string;
+    recording: string;
+    connection: string;
 }
 
 export type IncidentEventKind =
@@ -117,6 +152,41 @@ export interface Incident {
     policeRef: string | null;
     events: IncidentEvent[];
     evidence: Evidence[];
+    /** Raised to walk the workflow, not by a real alarm. */
+    test?: boolean;
+}
+
+/** Drone requests are acknowledged by flight operations, then the drone is overhead. */
+export type DroneStage = "idle" | "requested" | "acknowledged" | "airborne";
+
+/** An incident still being handled. Becomes an `Incident` once resolved. */
+export interface LiveIncident {
+    id: string;
+    propertyId: string;
+    propertyName: string;
+    address: string;
+    cameraId: string;
+    zone: Zone;
+    type: IncidentType;
+    /** Epoch milliseconds. */
+    openedAt: number;
+    test: boolean;
+    description: string;
+    reportedBy: string;
+    assignedTo: string;
+    classification: Classification | null;
+    classifiedAt: number | null;
+    drone: {
+        stage: DroneStage;
+        unit: string;
+        /** Percent. */
+        battery: number;
+        requestedAt: number | null;
+        acknowledgedAt: number | null;
+        airborneAt: number | null;
+    };
+    requests: { kind: ResponseRequest; at: number }[];
+    events: IncidentEvent[];
 }
 
 export interface IncidentStats {
@@ -128,6 +198,8 @@ export interface IncidentStats {
 export interface IncidentFilters {
     /** Free text, matched against reference, zone, camera, type and outcome. */
     query: string;
+    /** A property id, or every property the viewer can see. */
+    site: string;
     outcome: Outcome | "all";
     period: IncidentPeriod;
 }
@@ -136,6 +208,25 @@ export interface NotificationPreferences {
     incidentOpened: boolean;
     passedToPolice: boolean;
     weeklySummary: boolean;
+}
+
+export interface Operator {
+    name: string;
+    email: string;
+    company: string;
+    title: string;
+}
+
+export type Viewer =
+    | { role: "owner"; user: Owner }
+    | { role: "operator"; user: Operator };
+
+export interface WorkspaceStats {
+    live: number;
+    sites: number;
+    monitoring: number;
+    attention: number;
+    lastMonth: number;
 }
 
 export interface Owner {
