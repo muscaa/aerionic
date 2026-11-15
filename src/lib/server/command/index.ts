@@ -22,10 +22,19 @@ export function resolveProperty(owner: Owner, id?: string): Property {
     return owner.properties.find((p) => p.id === id) ?? owner.properties[0];
 }
 
-/** The property picked in the navbar, or the owner's first one. */
+/** The property picked in the sidebar, or the owner's first one. */
 export async function getSelectedProperty(owner: Owner): Promise<Property> {
     const store = await cookies();
     return resolveProperty(owner, store.get(PROPERTY_COOKIE)?.value);
+}
+
+/**
+ * Whether the portal sidebar is expanded. The cookie is written by the shadcn
+ * `SidebarProvider` (`sidebar_state`); missing means expanded.
+ */
+export async function getSidebarOpen(): Promise<boolean> {
+    const store = await cookies();
+    return store.get("sidebar_state")?.value !== "false";
 }
 
 /** Newest first. */

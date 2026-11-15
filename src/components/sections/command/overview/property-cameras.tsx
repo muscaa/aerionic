@@ -11,7 +11,7 @@ import {
     ItemMedia,
     ItemTitle,
 } from "@/components/ui/item";
-import { OnlineBadge } from "./status-badge";
+import { OnlineBadge } from "../shared";
 
 export function PropertyCameras({ property }: { property: Property }) {
     const { cameras } = property;

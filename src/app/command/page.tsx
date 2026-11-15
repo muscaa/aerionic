@@ -4,17 +4,14 @@ import {
     getOwner,
     getSelectedProperty,
 } from "@server/command";
-import { Main } from "@/components/main";
-import { Section } from "@/components/section";
+import { CommandPageHeader } from "@/components/sections/command/shared";
 import {
-    CommandHeader,
-    ControlRoom,
     PropertyCameras,
     PropertyCover,
     PropertyOverview,
     PropertyStats,
     RecentIncidents,
-} from "@/components/sections/command";
+} from "@/components/sections/command/overview";
 
 export default async function Page() {
     const owner = await getOwner();
@@ -23,26 +20,23 @@ export default async function Page() {
     const stats = await getIncidentStats(incidents);
 
     return (
-        <Main>
-            <Section spacing="half" className="grid gap-10 lg:gap-12">
-                <CommandHeader
-                    eyebrow={owner.company}
-                    title={`Welcome back, ${owner.name.split(/\s+/)[0]}`}
-                />
+        <>
+            <CommandPageHeader
+                eyebrow={owner.company}
+                title={`Welcome back, ${owner.name.split(/\s+/)[0]}`}
+            />
 
-                <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,21.25rem)]">
-                    <div className="grid min-w-0 gap-5">
-                        <PropertyOverview property={property} />
-                        <PropertyStats stats={stats} />
-                        <RecentIncidents incidents={incidents.slice(0, 5)} />
-                    </div>
-                    <div className="grid gap-5">
-                        <PropertyCover property={property} />
-                        <PropertyCameras property={property} />
-                        <ControlRoom />
-                    </div>
+            <PropertyStats stats={stats} />
+
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,21.25rem)]">
+                <PropertyOverview property={property} />
+                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-1">
+                    <PropertyCover property={property} />
+                    <PropertyCameras property={property} />
                 </div>
-            </Section>
-        </Main>
+            </div>
+
+            <RecentIncidents incidents={incidents.slice(0, 5)} />
+        </>
     );
 }

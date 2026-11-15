@@ -1,6 +1,6 @@
 import { TextH1, TextP, TextSpan } from "@/components/typography";
 
-export interface CommandHeaderProps {
+export interface CommandPageHeaderProps {
     eyebrow: string;
     title: React.ReactNode;
     description?: string;
@@ -9,7 +9,7 @@ export interface CommandHeaderProps {
 }
 
 /** The heading every portal page opens with. */
-export function CommandHeader({ eyebrow, title, description, actions }: CommandHeaderProps) {
+export function CommandPageHeader({ eyebrow, title, description, actions }: CommandPageHeaderProps) {
     return (
         <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <div className="grid gap-5">

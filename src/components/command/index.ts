@@ -1,4 +1,5 @@
-export { CommandNavbar } from "./navbar";
-export { CommandFooter } from "./footer";
-export { PropertyMenu, type PropertyOption } from "./property-menu";
-export { AccountMenu } from "./account-menu";
+export { CommandSidebar } from "./command-sidebar";
+export { CommandSiteHeader } from "./site-header";
+export { NavMain, type NavItem } from "./nav-main";
+export { NavUser } from "./nav-user";
+export { PropertySwitcher, type PropertyOption } from "./property-switcher";

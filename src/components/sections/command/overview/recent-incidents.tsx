@@ -4,7 +4,7 @@ import type { Incident } from "@type/command";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
-import { IncidentTable } from "./incident-table";
+import { IncidentTable } from "../shared";
 
 export function RecentIncidents({ incidents }: { incidents: readonly Incident[] }) {
     return (

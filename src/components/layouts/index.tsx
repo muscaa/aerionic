@@ -6,7 +6,8 @@ import {
 import { TextLink } from "../typography";
 import { Button } from "../ui/button";
 import { NavbarLayout } from "./navbar";
-import { CommandFooter, CommandNavbar } from "../command";
+import { CommandSidebar, CommandSiteHeader } from "../command";
+import { SidebarInset, SidebarProvider } from "../ui/sidebar";
 import { Logo } from "../logo";
 import { AuthHero } from "../sections/auth";
 import type { Owner } from "@type/command";
@@ -25,20 +26,33 @@ export function BaseLayout(props: LayoutProps) {
 
 export { NavbarLayout }
 
-export interface CommandNavbarLayoutProps extends LayoutProps {
+export interface CommandSidebarLayoutProps extends LayoutProps {
     owner: Owner;
     activePropertyId: string;
+    /** From the sidebar's own cookie, so a collapsed sidebar stays collapsed on reload. */
+    sidebarOpen: boolean;
 }
 
-/** The owner portal under `/command`: its own navbar and a quiet footer. */
-export function CommandNavbarLayout({ owner, activePropertyId, children }: CommandNavbarLayoutProps) {
+/**
+ * The owner portal under `/command`: a collapsible sidebar, and the page
+ * scrolling beside it under a sticky top bar.
+ */
+export function CommandSidebarLayout({ owner, activePropertyId, sidebarOpen, children }: CommandSidebarLayoutProps) {
     return (
-        <NavbarLayout
-            nav={<CommandNavbar owner={owner} activePropertyId={activePropertyId} />}
-            footer={<CommandFooter />}
+        <SidebarProvider
+            defaultOpen={sidebarOpen}
+            // 2rem wider than shadcn's default so full property names fit the switcher
+            style={{ "--sidebar-width": "18rem" } as React.CSSProperties}
+            className="h-svh min-h-0"
         >
-            {children}
-        </NavbarLayout>
+            <CommandSidebar owner={owner} activePropertyId={activePropertyId} />
+            <SidebarInset className="min-h-0 overflow-y-auto">
+                <CommandSiteHeader />
+                <div className="mx-auto flex w-full max-w-wrap flex-1 flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
+                    {children}
+                </div>
+            </SidebarInset>
+        </SidebarProvider>
     );
 }
 

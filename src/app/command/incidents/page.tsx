@@ -3,9 +3,7 @@ import type { Metadata } from "next";
 import { getIncidents, getOwner, getSelectedProperty } from "@server/command";
 import { parseIncidentFilters } from "@shared/incidents";
 import { pageMetadata } from "@shared/seo";
-import { Main } from "@/components/main";
-import { Section } from "@/components/section";
-import { IncidentBrowser } from "@/components/sections/command";
+import { IncidentBrowser } from "@/components/sections/command/incidents";
 
 export const metadata: Metadata = pageMetadata({
     title: "Incidents",
@@ -21,14 +19,10 @@ export default async function Page({ searchParams }: PageProps<"/command/inciden
     const filters = parseIncidentFilters(await searchParams);
 
     return (
-        <Main>
-            <Section spacing="half">
-                <IncidentBrowser
-                    incidents={incidents}
-                    initialFilters={filters}
-                    propertyId={property.id}
-                />
-            </Section>
-        </Main>
+        <IncidentBrowser
+            incidents={incidents}
+            initialFilters={filters}
+            propertyId={property.id}
+        />
     );
 }

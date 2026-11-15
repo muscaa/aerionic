@@ -16,7 +16,7 @@ import {
 import { DescriptionList, Shot } from "@/components/sections/shared";
 import { CctvStill } from "./cctv-still";
 import { IncidentTimeline } from "./incident-timeline";
-import { OutcomeBadge } from "./status-badge";
+import { OutcomeBadge } from "../shared";
 
 export function IncidentFootage({ incident }: { incident: Incident }) {
     return (

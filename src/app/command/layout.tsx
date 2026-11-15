@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { getOwner, getSelectedProperty } from "@server/command";
-import { CommandNavbarLayout, type LayoutProps } from "@/components/layouts";
+import { getOwner, getSelectedProperty, getSidebarOpen } from "@server/command";
+import { CommandSidebarLayout, type LayoutProps } from "@/components/layouts";
 import { pageMetadata } from "@shared/seo";
 
 export const metadata: Metadata = {
@@ -18,10 +18,11 @@ export const metadata: Metadata = {
 export default async function Layout({ children }: LayoutProps) {
     const owner = await getOwner();
     const property = await getSelectedProperty(owner);
+    const sidebarOpen = await getSidebarOpen();
 
     return (
-        <CommandNavbarLayout owner={owner} activePropertyId={property.id}>
+        <CommandSidebarLayout owner={owner} activePropertyId={property.id} sidebarOpen={sidebarOpen}>
             {children}
-        </CommandNavbarLayout>
+        </CommandSidebarLayout>
     );
 }

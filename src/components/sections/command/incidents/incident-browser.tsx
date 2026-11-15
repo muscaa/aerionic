@@ -38,7 +38,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { IncidentTable } from "./incident-table";
+import { IncidentTable } from "../shared";
 
 const OUTCOME_ITEMS = [
     { value: "all", label: "All outcomes" },
