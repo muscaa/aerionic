@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { admin, twoFactor } from "better-auth/plugins";
+import { admin, captcha, twoFactor } from "better-auth/plugins";
 import { db } from "@server/db";
 import * as schema from "@server/db/schema";
 import { envServer, isBuilding } from "@server/env";
@@ -97,6 +97,10 @@ export const auth = betterAuth({
             defaultRole: DEFAULT_ROLE,
             adminRoles: ["admin"],
         }),
+        // Turnstile on sign up, sign in and password reset: the forms send its token in the x-captcha-response header
+        ...(envServer.TURNSTILE_SECRET_KEY
+            ? [captcha({ provider: "cloudflare-turnstile", secretKey: envServer.TURNSTILE_SECRET_KEY })]
+            : []),
         // keep last, it sets the cookies of auth calls made from server actions
         nextCookies(),
     ],

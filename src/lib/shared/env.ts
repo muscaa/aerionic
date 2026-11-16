@@ -3,6 +3,8 @@ import { z } from "zod";
 const schema = z.object({
     /** where the site is served from; auth links in emails and Better Auth's base url follow it */
     NEXT_PUBLIC_URL: z.url().transform((url) => url.replace(/\/+$/, "")),
+    /** Cloudflare Turnstile's site key, for the captcha on forms; without it, there's none */
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
 });
 
 /**
@@ -12,6 +14,7 @@ const schema = z.object({
  */
 export const envPublic = schema.parse({
     NEXT_PUBLIC_URL: process.env.NEXT_PUBLIC_URL,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 });
 
 export type EnvPublic = z.infer<typeof schema>;

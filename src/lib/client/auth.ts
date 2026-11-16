@@ -31,6 +31,9 @@ const errorMessages: Record<string, string> = {
     INVALID_TWO_FACTOR_COOKIE: "Signing in took too long. Start again.",
     // admin plugin
     BANNED_USER: "This account has been suspended.",
+    // captcha plugin: the check failed or didn't come
+    VERIFICATION_FAILED: "We couldn't check you're not a bot. Try again.",
+    MISSING_RESPONSE: "We couldn't check you're not a bot. Try again.",
 };
 
 /** A message for an error from the auth client. */

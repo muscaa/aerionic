@@ -16,6 +16,8 @@ const schema = z.object({
     RESEND_API_KEY: orDefault(z.string().optional()),
     /** who emails come from; its domain must be verified in Resend */
     MAIL_SENDER_ADDRESS: z.email(),
+    /** Turnstile's secret, which checks the captcha's tokens; set together with NEXT_PUBLIC_TURNSTILE_SITE_KEY */
+    TURNSTILE_SECRET_KEY: orDefault(z.string().optional()),
 });
 
 /**
