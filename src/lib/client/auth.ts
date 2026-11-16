@@ -29,6 +29,11 @@ const errorMessages: Record<string, string> = {
     OTP_HAS_EXPIRED: "That code has expired. Ask for a new one.",
     TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "Too many attempts. Ask for a new code.",
     INVALID_TWO_FACTOR_COOKIE: "Signing in took too long. Start again.",
+    // account settings
+    SESSION_EXPIRED: "For your security, sign in again before changing this.",
+    SESSION_NOT_FRESH: "For your security, sign in again before changing this.",
+    CREDENTIAL_ACCOUNT_NOT_FOUND: "Your account has no password yet. Use \"Forgot password\" on the sign-in page to choose one.",
+    EMAIL_CAN_NOT_BE_UPDATED: "That email can't be used.",
     // admin plugin
     BANNED_USER: "This account has been suspended.",
     // captcha plugin: the check failed or didn't come

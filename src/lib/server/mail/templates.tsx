@@ -73,15 +73,6 @@ export function confirmEmailChange(newEmail: string, url: string): Mail {
     });
 }
 
-export function confirmAccountDeletion(url: string): Mail {
-    return linkMail({
-        subject: "Delete your account",
-        text: "Someone asked to delete your Aerionic account. This removes it for good.",
-        button: "Delete my account",
-        url,
-    });
-}
-
 type Fields = [label: string, value: string | undefined][];
 
 /** A form from the site, for the team; replying answers whoever sent it. */

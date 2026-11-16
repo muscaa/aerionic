@@ -18,6 +18,7 @@ import { authClient } from "@client/auth";
 import { ROLE_LABELS, ROLES, type Role } from "@shared/auth";
 import { formatDate } from "@shared/format";
 import type { AdminUser, UserStatus } from "@type/users";
+import { useAuthAction } from "@/hooks/auth-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,7 +52,6 @@ import {
     DeleteUserDialog,
     EditUserDialog,
     PASSWORD_PAGE,
-    useUserAction,
 } from "./user-dialogs";
 
 const STATUS: Record<UserStatus, { label: string; variant: "success" | "warning" | "destructive" }> = {
@@ -74,7 +74,7 @@ const ROLE_FILTER_ITEMS = [
 /** The "…" menu of a user's row. Admins can't suspend or delete themselves. */
 function UserActions({ user, self }: { user: AdminUser; self: boolean }) {
     const [dialog, setDialog] = useState<"edit" | "delete">();
-    const { run } = useUserAction();
+    const { run } = useAuthAction();
 
     /** Runs an action straight from the menu; how it went shows in a toast. */
     const quick = async (action: Parameters<typeof run>[0], done: string) => {

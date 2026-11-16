@@ -62,12 +62,7 @@ export const auth = betterAuth({
                 await sendMail(user.email, templates.confirmEmailChange(newEmail, url));
             },
         },
-        deleteUser: {
-            enabled: true,
-            sendDeleteAccountVerification: async ({ user, url }) => {
-                await sendMail(user.email, templates.confirmAccountDeletion(url));
-            },
-        },
+        // no deleting one's own account: accounts are an admin's, from the users page, like signing up
     },
     databaseHooks: {
         user: {

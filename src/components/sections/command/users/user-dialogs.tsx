@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useState } from "react";
 import { UserPlusIcon } from "lucide-react";
 
-import { authClient, authErrorMessage } from "@client/auth";
+import { authClient } from "@client/auth";
 import { DEFAULT_ROLE, ROLE_LABELS, ROLES, type Role } from "@shared/auth";
 import type { AdminUser } from "@type/users";
+import { useAuthAction } from "@/hooks/auth-action";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -32,34 +31,6 @@ export const PASSWORD_PAGE = "/reset-password";
 
 const ROLE_ITEMS = ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
 
-type Result = { error: { code?: string; status?: number; message?: string } | null };
-
-/**
- * Runs an auth client call and reloads the page's data after it: the table is
- * rendered on the server, so a refresh shows the change.
- */
-export function useUserAction() {
-    const router = useRouter();
-    const [isPending, startTransition] = useTransition();
-
-    /** Resolves to an error message, or nothing when it worked (and the toast says `done`). */
-    const run = (action: () => Promise<Result>, done: string) =>
-        new Promise<string | undefined>((resolve) => {
-            startTransition(async () => {
-                const { error } = await action();
-                if (error) {
-                    resolve(authErrorMessage(error));
-                    return;
-                }
-                toast.success(done);
-                router.refresh();
-                resolve(undefined);
-            });
-        });
-
-    return { run, isPending };
-}
-
 function RoleSelect({ defaultValue, disabled }: { defaultValue: Role; disabled?: boolean }) {
     return (
         <Select name="role" items={ROLE_ITEMS} defaultValue={defaultValue} disabled={disabled}>
@@ -81,7 +52,7 @@ const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim
 export function AddUserDialog() {
     const [open, setOpen] = useState(false);
     const [error, setError] = useState<string>();
-    const { run, isPending } = useUserAction();
+    const { run, isPending } = useAuthAction();
 
     const submit = async (form: FormData) => {
         const email = text(form, "email");
@@ -153,7 +124,7 @@ export interface UserDialogProps {
 /** Name and role. Admins can't change their own role, so they can't lock themselves out. */
 export function EditUserDialog({ user, self, open, onOpenChange }: UserDialogProps & { self: boolean }) {
     const [error, setError] = useState<string>();
-    const { run, isPending } = useUserAction();
+    const { run, isPending } = useAuthAction();
 
     const submit = async (form: FormData) => {
         const name = text(form, "name");
@@ -208,7 +179,7 @@ export function EditUserDialog({ user, self, open, onOpenChange }: UserDialogPro
 /** Removes the account for good, with its sessions. */
 export function DeleteUserDialog({ user, open, onOpenChange }: UserDialogProps) {
     const [error, setError] = useState<string>();
-    const { run, isPending } = useUserAction();
+    const { run, isPending } = useAuthAction();
 
     const submit = async () => {
         const failed = await run(() => authClient.admin.removeUser({ userId: user.id }), `Deleted ${user.email}.`);
