@@ -58,7 +58,7 @@ export function getSite(viewer: Viewer, id: string): Property | undefined {
 }
 
 /** Falls back to the owner's first property when `id` is missing or unknown. */
-export function resolveProperty(owner: Owner, id?: string): Property {
+function resolveProperty(owner: Owner, id?: string): Property {
     return owner.properties.find((p) => p.id === id) ?? owner.properties[0];
 }
 

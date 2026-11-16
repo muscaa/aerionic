@@ -84,11 +84,6 @@ export function can(user: { role?: string | null } | null | undefined, permissio
         .some((role) => roles[role.trim() as Role]?.authorize(permissions).success);
 }
 
-/** Whether a user may manage accounts and everything else. Works with the session's user on the server and the client. */
-export function isAdmin(user: { role?: string | null } | null | undefined) {
-    return user?.role === "admin";
-}
-
 /** The part of an email before the @, used as the name when none is given: "helen.marsh@ardley.co.uk" → "helen.marsh". */
 export function nameFromEmail(email: string) {
     return email.split("@")[0];

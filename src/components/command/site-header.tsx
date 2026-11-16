@@ -22,7 +22,8 @@ const SEGMENT_LABELS: Record<string, string> = {
     incidents: "Incidents",
     sites: "Sites",
     evidence: "Evidence",
-    settings: "Settings",
+    settings: "Site settings",
+    users: "Users",
     account: "Account",
 };
 

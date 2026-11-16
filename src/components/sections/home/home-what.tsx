@@ -50,7 +50,7 @@ export function HomeWhat() {
                 }
             >
                 <TextP variant="muted">
-                    Most sites already have cameras, fences and alarms. What's missing
+                    Most sites already have cameras, fences and alarms. What&apos;s missing
                     is anything that goes and looks when one trips. Aerionic connects
                     a control screen, a drone and a response team so that check
                     happens automatically.

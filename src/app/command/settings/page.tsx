@@ -5,7 +5,7 @@ import { pageMetadata } from "@shared/seo";
 import { SitePicker, SiteSettingsForm } from "@/components/sections/command/settings";
 
 export const metadata: Metadata = pageMetadata({
-    title: "Settings",
+    title: "Site settings",
     description: "Per-site configuration: CCTV evidence, response routing, cameras and access.",
     path: "/command/settings",
 });

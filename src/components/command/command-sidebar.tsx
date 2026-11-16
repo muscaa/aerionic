@@ -11,7 +11,7 @@ import {
     UsersIcon,
 } from "lucide-react";
 
-import { can, type Permissions } from "@shared/auth";
+import type { Role } from "@shared/auth";
 import type { Viewer } from "@type/command";
 import { Link } from "@/components/link";
 import { Logo } from "@/components/logo";
@@ -21,7 +21,6 @@ import {
     SidebarFooter,
     SidebarGroup,
     SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -35,11 +34,39 @@ import { PropertySwitcher } from "./property-switcher";
 // TODO: replace with the real control room line before launch.
 const CONTROL_ROOM = { display: "0800 000 0000", tel: "+448000000000" } as const;
 
-const OWNER_NAV = [
-    { title: "Overview", to: "/command", icon: LayoutDashboardIcon, exact: true },
-    { title: "Incidents", to: "/command/incidents", icon: ListIcon },
-    { title: "Evidence", to: "/command/evidence", icon: FolderArchiveIcon },
-] as const satisfies readonly NavItem[];
+/** Every page the sidebar can link to, once; the roles below pick from these. */
+const PAGES = {
+    overview: { title: "Overview", to: "/command", icon: LayoutDashboardIcon, exact: true },
+    active: { title: "Active incidents", to: "/command/active", icon: SirenIcon },
+    incidents: { title: "Incidents", to: "/command/incidents", icon: ListIcon },
+    evidence: { title: "Evidence", to: "/command/evidence", icon: FolderArchiveIcon },
+    sites: { title: "Sites", to: "/command/sites", icon: BuildingIcon },
+    settings: { title: "Site settings", to: "/command/settings", icon: Settings2Icon },
+    users: { title: "Users", to: "/command/users", icon: UsersIcon },
+} as const satisfies Record<string, NavItem>;
+
+type Page = keyof typeof PAGES;
+
+interface NavSection {
+    label: string;
+    pages: Page[];
+}
+
+const OPERATOR_NAV: NavSection[] = [
+    { label: "Monitoring", pages: ["overview", "active", "incidents", "evidence"] },
+    { label: "Site management", pages: ["sites", "settings"] },
+];
+
+/**
+ * What each role's sidebar shows, in order. Each page also checks the role's
+ * permissions on the server, so keep these to pages the role can open.
+ */
+const NAV: Record<Role, NavSection[]> = {
+    owner: [{ label: "Property", pages: ["overview", "incidents", "evidence"] }],
+    operator: OPERATOR_NAV,
+    // everything an operator has, and the accounts
+    admin: [...OPERATOR_NAV, { label: "Administration", pages: ["users"] }],
+};
 
 export interface CommandSidebarProps {
     viewer: Viewer;
@@ -50,26 +77,15 @@ export interface CommandSidebarProps {
 }
 
 /**
- * The portal's navigation. Owners get their property switcher and pages about
- * their own sites; operators and admins get the workspace console, with only
- * the pages their role may open.
+ * The portal's navigation, per role (`NAV`): owners get their property
+ * switcher, their property's pages and the control room's number; operators
+ * the monitoring console and the sites; admins that and the accounts.
  */
 export function CommandSidebar({ viewer, activePropertyId, liveCount }: CommandSidebarProps) {
-    // each page checks the same permission on the server; this only hides what the role can't open
-    const allowed = (items: (NavItem & { permission?: Permissions })[]) =>
-        items.filter(({ permission }) => !permission || can(viewer, permission));
-
-    const workspaceNav = allowed([
-        { title: "Overview", to: "/command", icon: LayoutDashboardIcon, exact: true },
-        { title: "Active incidents", to: "/command/active", icon: SirenIcon, badge: liveCount, permission: { incident: ["respond"] } },
-        { title: "Incidents", to: "/command/incidents", icon: ListIcon },
-        { title: "Sites", to: "/command/sites", icon: BuildingIcon, permission: { property: ["update"] } },
-        { title: "Evidence", to: "/command/evidence", icon: FolderArchiveIcon },
-    ]);
-    const adminNav = allowed([
-        { title: "Settings", to: "/command/settings", icon: Settings2Icon, permission: { property: ["update"] } },
-        { title: "Users", to: "/command/users", icon: UsersIcon, permission: { user: ["list"] } },
-    ]);
+    const sections = NAV[viewer.role].map(({ label, pages }) => ({
+        label,
+        items: pages.map((page): NavItem => (page === "active" ? { ...PAGES[page], badge: liveCount } : PAGES[page])),
+    }));
 
     return (
         <Sidebar collapsible="icon">
@@ -89,25 +105,20 @@ export function CommandSidebar({ viewer, activePropertyId, liveCount }: CommandS
             </SidebarHeader>
 
             <SidebarContent>
-                {viewer.role === "owner" ? (
-                    <>
-                        <SidebarGroup>
-                            <SidebarGroupLabel>Property</SidebarGroupLabel>
-                            <SidebarGroupContent>
-                                <PropertySwitcher
-                                    properties={viewer.user.properties.map(({ id, name, kind }) => ({ id, name, kind }))}
-                                    activeId={activePropertyId ?? viewer.user.properties[0].id}
-                                />
-                            </SidebarGroupContent>
-                        </SidebarGroup>
-                        <NavMain label="Portal" items={OWNER_NAV} />
-                    </>
-                ) : (
-                    <>
-                        <NavMain label="Workspace" items={workspaceNav} />
-                        {adminNav.length > 0 && <NavMain label="Admin" items={adminNav} />}
-                    </>
+                {viewer.role === "owner" && (
+                    <SidebarGroup>
+                        <SidebarGroupContent>
+                            <PropertySwitcher
+                                properties={viewer.user.properties.map(({ id, name, kind }) => ({ id, name, kind }))}
+                                activeId={activePropertyId ?? viewer.user.properties[0].id}
+                            />
+                        </SidebarGroupContent>
+                    </SidebarGroup>
                 )}
+
+                {sections.map(({ label, items }) => (
+                    <NavMain key={label} label={label} items={items} />
+                ))}
 
                 {viewer.role === "owner" && (
                     <SidebarGroup className="mt-auto">

@@ -1,10 +1,9 @@
 "use client";
 
 import { useTransition } from "react";
-import { ChevronsUpDownIcon, LogOutIcon, Settings2Icon, UserRoundCogIcon } from "lucide-react";
+import { ChevronsUpDownIcon, LogOutIcon, UserRoundCogIcon } from "lucide-react";
 
 import { signOut } from "@/actions/command";
-import { can } from "@shared/auth";
 import type { Viewer } from "@type/command";
 import { Link } from "@/components/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -34,7 +33,7 @@ function initials(name: string) {
 }
 
 /**
- * The signed-in user, opening onto their settings and sign out.
+ * The signed-in user, opening onto their account and sign out.
  */
 export function NavUser({ viewer }: { viewer: Viewer }) {
     const { isMobile, setOpenMobile } = useSidebar();
@@ -81,15 +80,6 @@ export function NavUser({ viewer }: { viewer: Viewer }) {
                             <UserRoundCogIcon />
                             Account
                         </DropdownMenuItem>
-                        {can(viewer, { property: ["update"] }) && (
-                            <DropdownMenuItem
-                                render={<Link to="/command/settings" />}
-                                onClick={() => setOpenMobile(false)}
-                            >
-                                <Settings2Icon />
-                                Site settings
-                            </DropdownMenuItem>
-                        )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                             variant="destructive"

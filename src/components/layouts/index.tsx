@@ -3,7 +3,6 @@ import { Link } from "../link";
 import {
     Navbar,
 } from "../navbar";
-import { TextLink } from "../typography";
 import { Button } from "../ui/button";
 import { NavbarLayout } from "./navbar";
 import { CommandSidebar, CommandSiteHeader } from "../command";

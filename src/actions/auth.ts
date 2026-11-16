@@ -1,13 +1,10 @@
 "use server";
 
 /**
- * Placeholders. The sign-in and sign-up forms already post here, so wiring up
- * real auth means filling these in — nothing is validated or stored yet.
+ * Placeholder the sign-up form posts to; nothing is validated or stored. Sign
+ * in goes through the auth client (`@client/auth`), and accounts are created
+ * by admins on the users page, with sign up closed on the server.
  */
-
-// TODO: validate the credentials (FormData: email, password, keep), start a
-// session and redirect to /command.
-export async function login() {}
 
 // TODO: validate (FormData: name, company, email, property_name, property_kind,
 // address, password, password_confirm, terms), create the owner and their

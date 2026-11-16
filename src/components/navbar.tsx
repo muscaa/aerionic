@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRightIcon } from "lucide-react";
 
 import { cn } from "@shared/shadcn/utils";
 import type { UrlRoute } from "@shared/routing";
@@ -10,7 +9,6 @@ import type { Single } from "@type/utils";
 import { Logo } from "./logo";
 import { Link } from "./link";
 import { TextLink } from "./typography";
-import { Button } from "./ui/button";
 
 export type NavLink = {
     label: string;
