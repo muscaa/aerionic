@@ -3,7 +3,7 @@
  * can't use the site's CSS, so the colors are written out here, taken from `theme.css`; most email clients ignore web
  * fonts, so the system's are used.
  */
-import { Body, Button, Container, Head, Heading, Html, Link, Preview, Section, Text } from "@react-email/components";
+import { Body, Button, Column, Container, Head, Heading, Html, Link, Preview, Row, Section, Text } from "@react-email/components";
 import { envPublic } from "@shared/env";
 
 const colors = {
@@ -98,5 +98,25 @@ export function EmailCode(props: { code: string }) {
         <Text style={{ margin: "8px 0 24px", padding: "16px", backgroundColor: colors.panel, textAlign: "center", fontSize: "30px", fontWeight: 600, letterSpacing: "0.3em", fontFamily: mono, color: colors.foreground }}>
             {props.code}
         </Text>
+    );
+}
+
+/** What a form was sent with, a row per answer; unanswered ones are left out. */
+export function EmailFields(props: { fields: [label: string, value: string | undefined][] }) {
+    return (
+        <Section style={{ margin: "8px 0 16px", borderTop: `1px solid ${colors.border}` }}>
+            {props.fields
+                .filter(([, value]) => value?.trim())
+                .map(([label, value]) => (
+                    <Row key={label} style={{ borderBottom: `1px solid ${colors.border}` }}>
+                        <Column style={{ width: "34%", padding: "10px 12px 10px 0", verticalAlign: "top", fontSize: "13px", lineHeight: "20px", color: colors.muted }}>
+                            {label}
+                        </Column>
+                        <Column style={{ padding: "10px 0", verticalAlign: "top", fontSize: "14px", lineHeight: "20px", color: colors.foreground, whiteSpace: "pre-wrap" }}>
+                            {value}
+                        </Column>
+                    </Row>
+                ))}
+        </Section>
     );
 }

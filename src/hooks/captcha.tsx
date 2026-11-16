@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { CAPTCHA_FIELD } from "@shared/captcha";
@@ -38,7 +38,8 @@ export function useCaptcha() {
         }
     };
 
-    const reset = () => ref.current?.reset();
+    // stable, so effects can depend on it
+    const reset = useCallback(() => ref.current?.reset(), []);
 
     return { widget, withToken, reset };
 }

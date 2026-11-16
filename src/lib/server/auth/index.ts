@@ -32,9 +32,11 @@ export const auth = betterAuth({
     // keep Better Auth from reporting the missing values there
     secret: isBuilding ? crypto.randomUUID() + crypto.randomUUID() : envServer.BETTER_AUTH_SECRET,
     logger: { disabled: isBuilding },
-    // anyone can sign up with an email and password, but has to verify the email before signing in
+    // accounts are made by an admin once a customer is onboarded (the users page), not by signing up; an email has to
+    // be verified before signing in, which choosing the first password from its emailed link does
     emailAndPassword: {
         enabled: true,
+        disableSignUp: true,
         autoSignIn: false,
         requireEmailVerification: true,
         // the same link sets the first password of accounts created by an admin

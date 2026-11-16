@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
-import { getLiveIncidents, getViewer, propertiesFor } from "@server/command";
+import { getLiveIncidents, getViewerFor, propertiesFor } from "@server/command";
 import { pageMetadata } from "@shared/seo";
 import { SiteGrid } from "@/components/sections/command/sites";
 
@@ -12,8 +11,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function Page() {
-    const viewer = await getViewer();
-    if (viewer.role !== "operator") notFound();
+    const viewer = await getViewerFor({ property: ["update"] });
 
     const live = await getLiveIncidents(viewer);
     return <SiteGrid sites={propertiesFor(viewer)} liveSiteIds={live.map((i) => i.propertyId)} />;

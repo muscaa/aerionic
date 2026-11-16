@@ -9,6 +9,7 @@ import {
     getSite,
     getViewer,
 } from "@server/command";
+import { can } from "@shared/auth";
 import { formatDate, formatTime } from "@shared/format";
 import { incidentEvidencePack, incidentTimelineToCsv } from "@shared/incidents";
 import { pageMetadata } from "@shared/seo";
@@ -44,7 +45,7 @@ export default async function Page({ params }: Props) {
     if (live) {
         const site = getSite(viewer, live.propertyId);
         if (!site) notFound();
-        return <LiveIncidentView incident={live} site={site} now={await getServerTime()} readOnly={viewer.role === "owner"} />;
+        return <LiveIncidentView incident={live} site={site} now={await getServerTime()} readOnly={!can(viewer, { incident: ["respond"] })} />;
     }
 
     const incident = await getIncident(viewer, ref);

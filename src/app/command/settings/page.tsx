@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
-import { getViewer, propertiesFor } from "@server/command";
+import { getViewerFor, propertiesFor } from "@server/command";
 import { pageMetadata } from "@shared/seo";
 import { SitePicker, SiteSettingsForm } from "@/components/sections/command/settings";
 
@@ -12,8 +11,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function Page({ searchParams }: PageProps<"/command/settings">) {
-    const viewer = await getViewer();
-    if (viewer.role !== "operator") notFound();
+    const viewer = await getViewerFor({ property: ["update"] });
 
     const sites = propertiesFor(viewer);
     const { site: siteParam } = await searchParams;

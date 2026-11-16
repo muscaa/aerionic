@@ -8,8 +8,10 @@ import {
     PhoneIcon,
     Settings2Icon,
     SirenIcon,
+    UsersIcon,
 } from "lucide-react";
 
+import { can, type Permissions } from "@shared/auth";
 import type { Viewer } from "@type/command";
 import { Link } from "@/components/link";
 import { Logo } from "@/components/logo";
@@ -49,16 +51,25 @@ export interface CommandSidebarProps {
 
 /**
  * The portal's navigation. Owners get their property switcher and pages about
- * their own sites; operators get the workspace console.
+ * their own sites; operators and admins get the workspace console, with only
+ * the pages their role may open.
  */
 export function CommandSidebar({ viewer, activePropertyId, liveCount }: CommandSidebarProps) {
-    const operatorNav: NavItem[] = [
+    // each page checks the same permission on the server; this only hides what the role can't open
+    const allowed = (items: (NavItem & { permission?: Permissions })[]) =>
+        items.filter(({ permission }) => !permission || can(viewer, permission));
+
+    const workspaceNav = allowed([
         { title: "Overview", to: "/command", icon: LayoutDashboardIcon, exact: true },
-        { title: "Active incidents", to: "/command/active", icon: SirenIcon, badge: liveCount },
+        { title: "Active incidents", to: "/command/active", icon: SirenIcon, badge: liveCount, permission: { incident: ["respond"] } },
         { title: "Incidents", to: "/command/incidents", icon: ListIcon },
-        { title: "Sites", to: "/command/sites", icon: BuildingIcon },
+        { title: "Sites", to: "/command/sites", icon: BuildingIcon, permission: { property: ["update"] } },
         { title: "Evidence", to: "/command/evidence", icon: FolderArchiveIcon },
-    ];
+    ]);
+    const adminNav = allowed([
+        { title: "Settings", to: "/command/settings", icon: Settings2Icon, permission: { property: ["update"] } },
+        { title: "Users", to: "/command/users", icon: UsersIcon, permission: { user: ["list"] } },
+    ]);
 
     return (
         <Sidebar collapsible="icon">
@@ -93,11 +104,8 @@ export function CommandSidebar({ viewer, activePropertyId, liveCount }: CommandS
                     </>
                 ) : (
                     <>
-                        <NavMain label="Workspace" items={operatorNav} />
-                        <NavMain
-                            label="Admin"
-                            items={[{ title: "Settings", to: "/command/settings", icon: Settings2Icon }]}
-                        />
+                        <NavMain label="Workspace" items={workspaceNav} />
+                        {adminNav.length > 0 && <NavMain label="Admin" items={adminNav} />}
                     </>
                 )}
 

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { PlusIcon, SirenIcon } from "lucide-react";
 
-import { getLiveIncidents, getServerTime, getViewer, propertiesFor } from "@server/command";
+import { getLiveIncidents, getServerTime, getViewerFor, propertiesFor } from "@server/command";
 import { pageMetadata } from "@shared/seo";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,8 +15,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function Page() {
-    const viewer = await getViewer();
-    if (viewer.role !== "operator") notFound();
+    const viewer = await getViewerFor({ incident: ["respond"] });
 
     const [live, now] = await Promise.all([getLiveIncidents(viewer), getServerTime()]);
     const sites = reportSites(propertiesFor(viewer));

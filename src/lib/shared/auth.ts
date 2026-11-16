@@ -48,6 +48,24 @@ export const roles = { owner, operator, admin };
 
 export type Role = keyof typeof roles;
 
+/** Most access first; a user with several roles works as the first of these they have. */
+export const ROLES = ["admin", "operator", "owner"] as const satisfies readonly Role[];
+
+export const ROLE_LABELS: Record<Role, string> = {
+    admin: "Admin",
+    operator: "Operator",
+    owner: "Property owner",
+};
+
+/**
+ * The one role a user works as: the admin plugin stores roles comma-separated, and anything unknown counts as the
+ * default, the least access.
+ */
+export function primaryRole(role: string | null | undefined): Role {
+    const listed = (role ?? "").split(",").map((r) => r.trim());
+    return ROLES.find((r) => listed.includes(r)) ?? DEFAULT_ROLE;
+}
+
 /** New accounts get the least access; an admin raises it. */
 export const DEFAULT_ROLE: Role = "owner";
 
@@ -74,4 +92,26 @@ export function isAdmin(user: { role?: string | null } | null | undefined) {
 /** The part of an email before the @, used as the name when none is given: "helen.marsh@ardley.co.uk" → "helen.marsh". */
 export function nameFromEmail(email: string) {
     return email.split("@")[0];
+}
+
+/** A path of this site: one slash, then not another (`//other.site`) or a backslash (`/\other.site`). */
+const localPath = /^\/(?![/\\])/;
+
+/**
+ * Where to go after signing in: a path of this site from the `redirect` search param, never another site. Browsers
+ * drop tabs and newlines from urls (`/\t/evil.com` is `//evil.com`) and resolve dot segments (`/a/../..//evil.com` is
+ * `//evil.com`), so it's resolved the way a browser would, and only kept when the result is still a path of this site.
+ */
+export function safeRedirect(value: unknown, fallback = "/command") {
+    if (typeof value !== "string" || /[\u0000-\u001F\u007F]/.test(value) || !localPath.test(value)) {
+        return fallback;
+    }
+    try {
+        const base = "https://internal.invalid";
+        const url = new URL(value, base);
+        const path = url.pathname + url.search + url.hash;
+        return url.origin === base && localPath.test(path) ? path : fallback;
+    } catch {
+        return fallback;
+    }
 }

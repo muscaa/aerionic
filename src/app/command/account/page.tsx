@@ -31,7 +31,7 @@ function SignOutButton() {
 export default async function Page() {
     const viewer = await getViewer();
 
-    if (viewer.role === "operator") {
+    if (viewer.role !== "owner") {
         return (
             <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,21.25rem)]">
                 <AccountDetails user={viewer.user} accountType={viewer.user.title} />

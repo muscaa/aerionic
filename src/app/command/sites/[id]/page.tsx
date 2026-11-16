@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlusIcon, SirenIcon } from "lucide-react";
 
-import { getIncidents, getLiveIncidents, getServerTime, getSite, getViewer } from "@server/command";
+import { getIncidents, getLiveIncidents, getServerTime, getSite, getViewerFor } from "@server/command";
 import { pageMetadata } from "@shared/seo";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,8 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
     const { id } = await params;
-    const viewer = await getViewer();
-    if (viewer.role !== "operator") notFound();
+    const viewer = await getViewerFor({ property: ["update"] });
 
     const site = getSite(viewer, decodeURIComponent(id));
     if (!site) notFound();

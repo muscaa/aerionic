@@ -1,49 +1,51 @@
 import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
 
+import { requireSession } from "@server/auth/session";
+import { can, primaryRole, ROLE_LABELS, type Permissions } from "@shared/auth";
 import type {
     Incident,
     IncidentStats,
     LiveIncident,
     Owner,
     Property,
-    Role,
     Viewer,
     WorkspaceStats,
 } from "@type/command";
-import { ROLES } from "@type/command";
-import { DEMO_OPERATOR, DEMO_OWNER, DEMO_SITES, generateIncidents } from "./demo";
+import { DEMO_OWNER, DEMO_SITES, generateIncidents } from "./demo";
 import { findLive, listLive, resolvedFor } from "./live";
 
 /**
- * Data access for the portal. Everything is served from the seeded demo data
- * and the in-memory live store until auth and a real backend exist; keep these
- * signatures when swapping the implementation so the pages don't need to change.
+ * Data access for the portal. Who's signed in and their role come from the
+ * session; everything else is served from the seeded demo data and the
+ * in-memory live store until the database has it. Keep these signatures when
+ * swapping the implementation so the pages don't need to change.
  */
-
-/** Which demo account is signed in. Replaced by the session once auth exists. */
-export const ROLE_COOKIE = "command_role";
 
 /** Remembers which property the owner portal is showing, across every page in it. */
 export const PROPERTY_COOKIE = "command_property";
 
 const MONTH = 30 * 86_400_000;
 
-// TODO: resolve the signed-in user and their role from a verified session once
-// auth exists. The cookie below is a demo switch anyone can set — it must not
-// survive into production as the source of a role.
+/**
+ * The signed-in user, as the portal shows them; signed-out visitors are sent to
+ * the login page. Every portal page calls this, so it's also the portal's gate.
+ */
 export async function getViewer(): Promise<Viewer> {
-    const store = await cookies();
-    const value = store.get(ROLE_COOKIE)?.value;
-    // fail closed: anything unrecognised gets the least-privileged role
-    const role: Role = ROLES.find((r) => r === value) ?? "owner";
+    const { user } = await requireSession("/command");
+    const role = primaryRole(user.role);
 
+    // TODO: an owner's company, properties and preferences are demo data until the database has them
     return role === "owner"
-        ? { role, user: DEMO_OWNER }
-        : { role, user: DEMO_OPERATOR };
+        ? { role, user: { ...DEMO_OWNER, name: user.name, email: user.email } }
+        : { role, user: { name: user.name, email: user.email, company: "Aerionic", title: ROLE_LABELS[role] } };
 }
 
-export async function getOwner(): Promise<Owner> {
-    return DEMO_OWNER;
+/** {@link getViewer}, for pages only some roles may open: for the rest the page doesn't exist. */
+export async function getViewerFor(permissions: Permissions): Promise<Viewer> {
+    const viewer = await getViewer();
+    if (!can(viewer, permissions)) notFound();
+    return viewer;
 }
 
 /** Every property the viewer may see: an owner's own, or the whole workspace. */

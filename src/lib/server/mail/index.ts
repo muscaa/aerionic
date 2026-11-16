@@ -10,6 +10,8 @@ export interface Mail {
     subject: string;
     /** the message, a React Email component; see `templates.tsx` */
     react: React.ReactElement;
+    /** where replies go, instead of the sender's no-reply address */
+    replyTo?: string;
 }
 
 const senderName = "Aerionic";
@@ -20,7 +22,7 @@ export async function sendMail(to: string, mail: Mail) {
     const [html, text] = await Promise.all([render(mail.react), render(mail.react, { plainText: true })]);
 
     if (!resend) {
-        console.info(`\n[mail] to: ${to}\n[mail] subject: ${mail.subject}\n${text}\n`);
+        console.info(`\n[mail] to: ${to}\n[mail] subject: ${mail.subject}${mail.replyTo ? `\n[mail] reply to: ${mail.replyTo}` : ""}\n${text}\n`);
         return;
     }
 
@@ -28,6 +30,7 @@ export async function sendMail(to: string, mail: Mail) {
         from: `${senderName} <${envServer.MAIL_SENDER_ADDRESS}>`,
         to,
         subject: mail.subject,
+        replyTo: mail.replyTo,
         html,
         text,
     });

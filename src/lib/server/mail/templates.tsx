@@ -1,5 +1,5 @@
 /** Every email the site sends: a subject and its message in the shared layout. */
-import { EmailButton, EmailCode, EmailHeading, EmailLayout, EmailText } from "./layout";
+import { EmailButton, EmailCode, EmailFields, EmailHeading, EmailLayout, EmailText } from "./layout";
 import type { Mail } from ".";
 
 const ignore = "If this wasn't you, you can ignore this email.";
@@ -80,4 +80,38 @@ export function confirmAccountDeletion(url: string): Mail {
         button: "Delete my account",
         url,
     });
+}
+
+type Fields = [label: string, value: string | undefined][];
+
+/** A form from the site, for the team; replying answers whoever sent it. */
+export function formSubmission(options: { subject: string; intro: string; fields: Fields; replyTo: string }): Mail {
+    return {
+        subject: options.subject,
+        replyTo: options.replyTo,
+        react: (
+            <EmailLayout preview={options.intro}>
+                <EmailHeading>{options.subject}</EmailHeading>
+                <EmailText>{options.intro}</EmailText>
+                <EmailFields fields={options.fields} />
+                <EmailText muted>Reply to this email to answer them.</EmailText>
+            </EmailLayout>
+        ),
+    };
+}
+
+/** Tells whoever sent a form that it arrived, with a copy of it; replying reaches the team. */
+export function formReceived(options: { subject: string; text: string; fields: Fields; replyTo?: string }): Mail {
+    return {
+        subject: options.subject,
+        replyTo: options.replyTo,
+        react: (
+            <EmailLayout preview={options.text}>
+                <EmailHeading>{options.subject}</EmailHeading>
+                <EmailText>{options.text}</EmailText>
+                <EmailFields fields={options.fields} />
+                <EmailText muted>Reply to this email to add anything; it goes to the same team.</EmailText>
+            </EmailLayout>
+        ),
+    };
 }

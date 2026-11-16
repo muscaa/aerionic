@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import { NavbarLayout } from "./navbar";
 import { CommandSidebar, CommandSiteHeader } from "../command";
 import { SidebarInset, SidebarProvider } from "../ui/sidebar";
+import { Toaster } from "../ui/sonner";
 import { Logo } from "../logo";
 import { AuthHero } from "../sections/auth";
 import type { Viewer } from "@type/command";
@@ -55,6 +56,7 @@ export function CommandSidebarLayout({ viewer, activePropertyId, liveCount, side
                     {children}
                 </div>
             </SidebarInset>
+            <Toaster position="bottom-right" />
         </SidebarProvider>
     );
 }
@@ -87,7 +89,6 @@ export function DefaultNavbarLayout(props: LayoutProps) {
                 <Navbar
                     right={(
                         <>
-                            {/* TODO: once auth exists, /command redirects signed-out visitors to /login */}
                             <Button
                                 variant="outline"
                                 size="lg"

@@ -63,7 +63,7 @@ async function OwnerOverview({ viewer, owner }: { viewer: Viewer; owner: Owner }
     );
 }
 
-async function OperatorOverview({ viewer }: { viewer: Extract<Viewer, { role: "operator" }> }) {
+async function OperatorOverview({ viewer }: { viewer: Exclude<Viewer, { role: "owner" }> }) {
     const sites = propertiesFor(viewer);
     const [live, incidents, now] = await Promise.all([
         getLiveIncidents(viewer),

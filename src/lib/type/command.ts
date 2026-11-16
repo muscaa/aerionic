@@ -50,9 +50,6 @@ export const INCIDENT_PERIODS = [
     { value: "90", label: "Last 90 days", days: 90 },
 ] as const;
 
-/** Who is looking at the portal. Owners see their own properties; operators run the whole workspace. */
-export const ROLES = ["owner", "operator"] as const;
-
 export const CAMERA_STATES = ["Online", "Degraded", "Offline"] as const;
 
 /** A site's standing status. "Active incident" is never stored — it's derived from the live incidents. */
@@ -68,7 +65,6 @@ export const DETERRENCE_REQUESTS = ["Spotlight", "Voice challenge", "Drone siren
 export const SITE_RESPONSE_REQUESTS = ["Site alarm", "Dispatch security", "Call police"] as const;
 
 export type Outcome = (typeof OUTCOMES)[number];
-export type Role = (typeof ROLES)[number];
 export type CameraState = (typeof CAMERA_STATES)[number];
 export type SiteStatus = (typeof SITE_STATUSES)[number];
 export type Classification = (typeof CLASSIFICATIONS)[number];
@@ -217,9 +213,13 @@ export interface Operator {
     title: string;
 }
 
+/**
+ * Who is looking at the portal: owners see their own properties; operators and admins run the whole workspace. What
+ * each may do is in `@shared/auth`'s roles: check with `can(viewer, …)`.
+ */
 export type Viewer =
     | { role: "owner"; user: Owner }
-    | { role: "operator"; user: Operator };
+    | { role: "operator" | "admin"; user: Operator };
 
 export interface WorkspaceStats {
     live: number;

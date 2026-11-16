@@ -3,8 +3,9 @@
 import { useTransition } from "react";
 import { ChevronsUpDownIcon, LogOutIcon, Settings2Icon, UserRoundCogIcon } from "lucide-react";
 
-import { setRole, signOut } from "@/actions/command";
-import type { Role, Viewer } from "@type/command";
+import { signOut } from "@/actions/command";
+import { can } from "@shared/auth";
+import type { Viewer } from "@type/command";
 import { Link } from "@/components/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -13,8 +14,6 @@ import {
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -35,14 +34,13 @@ function initials(name: string) {
 }
 
 /**
- * The signed-in user, opening onto their settings and sign out — plus, until
- * auth exists, a switch between the demo owner and operator accounts.
+ * The signed-in user, opening onto their settings and sign out.
  */
 export function NavUser({ viewer }: { viewer: Viewer }) {
     const { isMobile, setOpenMobile } = useSidebar();
     const [isPending, startTransition] = useTransition();
     const { name, email } = viewer.user;
-    const subtitle = viewer.role === "operator" ? viewer.user.title : email;
+    const subtitle = viewer.role === "owner" ? email : viewer.user.title;
 
     return (
         <SidebarMenu>
@@ -83,7 +81,7 @@ export function NavUser({ viewer }: { viewer: Viewer }) {
                             <UserRoundCogIcon />
                             Account
                         </DropdownMenuItem>
-                        {viewer.role === "operator" && (
+                        {can(viewer, { property: ["update"] }) && (
                             <DropdownMenuItem
                                 render={<Link to="/command/settings" />}
                                 onClick={() => setOpenMobile(false)}
@@ -92,20 +90,6 @@ export function NavUser({ viewer }: { viewer: Viewer }) {
                                 Site settings
                             </DropdownMenuItem>
                         )}
-                        <DropdownMenuSeparator />
-                        {/* TODO: remove once accounts and roles come from a real session */}
-                        <DropdownMenuGroup>
-                            <DropdownMenuLabel>Demo · view as</DropdownMenuLabel>
-                            <DropdownMenuRadioGroup
-                                value={viewer.role}
-                                onValueChange={(role: Role) => {
-                                    if (role !== viewer.role) startTransition(() => setRole(role));
-                                }}
-                            >
-                                <DropdownMenuRadioItem value="operator" disabled={isPending}>Operator</DropdownMenuRadioItem>
-                                <DropdownMenuRadioItem value="owner" disabled={isPending}>Property owner</DropdownMenuRadioItem>
-                            </DropdownMenuRadioGroup>
-                        </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                             variant="destructive"

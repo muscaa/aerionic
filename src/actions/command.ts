@@ -1,25 +1,20 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { zfd } from "zod-form-data";
 
-import {
-    getOwner,
-    getSite,
-    getViewer,
-    PROPERTY_COOKIE,
-    ROLE_COOKIE,
-} from "@server/command";
+import { auth } from "@server/auth";
+import { getSite, getViewer, PROPERTY_COOKIE } from "@server/command";
 import * as live from "@server/command/live";
+import { can, type Permissions } from "@shared/auth";
 import { redirect } from "@shared/routing";
 import {
     CLASSIFICATIONS,
     DETERRENCE_REQUESTS,
     INCIDENT_TYPES,
     OUTCOMES,
-    ROLES,
     SITE_RESPONSE_REQUESTS,
 } from "@type/command";
 
@@ -31,15 +26,18 @@ const COOKIE = {
     maxAge: 60 * 60 * 24 * 365,
 } as const;
 
-/** Every portal page reads the live store or the role, so refresh the whole tree. */
+/** Every portal page reads the live store, so refresh the whole tree. */
 function refresh() {
     revalidatePath("/command", "layout");
 }
 
-/** The operator name to record against an action, or nothing if an owner tried it. */
-async function operatorName() {
+/**
+ * The name to record against an action, or nothing when the signed-in user's
+ * role doesn't allow it. Signed-out callers are sent to the login page.
+ */
+async function actorFor(permissions: Permissions) {
     const viewer = await getViewer();
-    return viewer.role === "operator" ? viewer.user.name : null;
+    return can(viewer, permissions) ? viewer.user.name : null;
 }
 
 /**
@@ -50,23 +48,12 @@ export async function selectProperty(id: unknown) {
     const result = z.string().safeParse(id);
     if (!result.success) return;
 
-    const owner = await getOwner();
+    const viewer = await getViewer();
     // only ever remember a property this owner actually has
-    if (!owner.properties.some((p) => p.id === result.data)) return;
+    if (viewer.role !== "owner" || !viewer.user.properties.some((p) => p.id === result.data)) return;
 
     const store = await cookies();
     store.set(PROPERTY_COOKIE, result.data, COOKIE);
-}
-
-/** Demo only: which account the portal shows. Goes away once there's a real session. */
-export async function setRole(role: unknown) {
-    const result = z.enum(ROLES).safeParse(role);
-    if (!result.success) return;
-
-    const store = await cookies();
-    store.set(ROLE_COOKIE, result.data, COOKIE);
-    // the pages differ per role, so start from the overview
-    redirect("/command");
 }
 
 const notificationSchema = z.object({
@@ -81,23 +68,21 @@ const notificationSchema = z.object({
 export async function updateNotificationPreference(key: unknown, enabled: unknown) {
     const result = notificationSchema.safeParse({ key, enabled });
     if (!result.success) return;
+    await getViewer();
 
     // TODO: persist result.data against the signed-in owner once a backend exists.
 }
 
-/**
- * There is no session yet, so signing out only forgets the portal's state and
- * leaves for the public site.
- */
-// TODO: end the real session here once auth exists.
+/** Ends the session and leaves for the login page. */
 export async function signOut() {
+    // the nextCookies plugin clears the session cookies on the way out
+    await auth.api.signOut({ headers: await headers() });
     const store = await cookies();
     store.delete({ name: PROPERTY_COOKIE, path: "/command" });
-    store.delete({ name: ROLE_COOKIE, path: "/command" });
-    redirect("/");
+    redirect("/login");
 }
 
-/* ----- incident workflow (operators only) ----- */
+/* ----- incident workflow (operators and admins) ----- */
 
 const reportSchema = zfd.formData({
     site: zfd.text(z.string("Choose a site.")),
@@ -115,7 +100,9 @@ export async function reportIncident(_: unknown, formData: FormData) {
     }
 
     const viewer = await getViewer();
-    if (viewer.role !== "operator") return { properties: { site: { errors: ["Only operators can open incidents."] } } };
+    if (!can(viewer, { incident: ["create"] })) {
+        return { properties: { site: { errors: ["Your account can't open incidents."] } } };
+    }
 
     const { site: siteId, camera, type, description, test } = result.data;
     const site = getSite(viewer, siteId);
@@ -134,7 +121,7 @@ export async function reportIncident(_: unknown, formData: FormData) {
 }
 
 export async function classifyIncident(id: unknown, classification: unknown) {
-    const by = await operatorName();
+    const by = await actorFor({ incident: ["respond"] });
     const result = z.object({ id: z.string(), classification: z.enum(CLASSIFICATIONS) })
         .safeParse({ id, classification });
     if (!by || !result.success) return;
@@ -144,7 +131,7 @@ export async function classifyIncident(id: unknown, classification: unknown) {
 }
 
 export async function requestDrone(id: unknown) {
-    const by = await operatorName();
+    const by = await actorFor({ incident: ["respond"] });
     const result = z.string().safeParse(id);
     if (!by || !result.success) return;
 
@@ -153,7 +140,7 @@ export async function requestDrone(id: unknown) {
 }
 
 export async function requestResponse(id: unknown, kind: unknown) {
-    const by = await operatorName();
+    const by = await actorFor({ incident: ["respond"] });
     const result = z.object({
         id: z.string(),
         kind: z.enum([...DETERRENCE_REQUESTS, ...SITE_RESPONSE_REQUESTS]),
@@ -178,15 +165,15 @@ export async function resolveIncident(_: unknown, formData: FormData) {
         return { properties: z.treeifyError(result.error).properties };
     }
 
-    const by = await operatorName();
-    if (!by) return { properties: { outcome: { errors: ["Only operators can resolve incidents."] } } };
+    const by = await actorFor({ incident: ["resolve"] });
+    if (!by) return { properties: { outcome: { errors: ["Your account can't resolve incidents."] } } };
 
     const record = live.resolve(result.data.id, result.data.outcome, result.data.note ?? "", by);
     refresh();
     if (record) redirect(`/command/incidents/${record.id}`);
 }
 
-/* ----- settings (operators only) ----- */
+/* ----- settings (operators and admins) ----- */
 
 const settingsSchema = zfd.formData({
     site: zfd.text(z.string()),
@@ -205,7 +192,7 @@ export async function saveSiteSettings(_: unknown, formData: FormData) {
     if (!result.success) {
         return { saved: false, properties: z.treeifyError(result.error).properties };
     }
-    if (!(await operatorName())) return { saved: false };
+    if (!(await actorFor({ property: ["update"] }))) return { saved: false };
 
     // TODO: persist the site's settings once a backend exists.
     return { saved: true };
