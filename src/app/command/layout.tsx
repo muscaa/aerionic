@@ -7,7 +7,7 @@ import { pageMetadata } from "@shared/seo";
 export const metadata: Metadata = {
     ...pageMetadata({
         title: "Command",
-        description: "Live incidents, sites and evidence for every property Aerionic protects.",
+        description: "Live incidents and sites for every property Aerionic protects.",
         path: "/command",
     }),
     // owner-only pages; nothing here belongs in a search index

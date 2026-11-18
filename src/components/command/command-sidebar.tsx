@@ -2,7 +2,6 @@
 
 import {
     BuildingIcon,
-    FolderArchiveIcon,
     LayoutDashboardIcon,
     ListIcon,
     PhoneIcon,
@@ -39,7 +38,6 @@ const PAGES = {
     overview: { title: "Overview", to: "/command", icon: LayoutDashboardIcon, exact: true },
     active: { title: "Active incidents", to: "/command/active", icon: SirenIcon },
     incidents: { title: "Incidents", to: "/command/incidents", icon: ListIcon },
-    evidence: { title: "Evidence", to: "/command/evidence", icon: FolderArchiveIcon },
     sites: { title: "Sites", to: "/command/sites", icon: BuildingIcon },
     settings: { title: "Site settings", to: "/command/settings", icon: Settings2Icon },
     users: { title: "Users", to: "/command/users", icon: UsersIcon },
@@ -53,7 +51,7 @@ interface NavSection {
 }
 
 const OPERATOR_NAV: NavSection[] = [
-    { label: "Monitoring", pages: ["overview", "active", "incidents", "evidence"] },
+    { label: "Monitoring", pages: ["overview", "active", "incidents"] },
     { label: "Site management", pages: ["sites", "settings"] },
 ];
 
@@ -62,7 +60,7 @@ const OPERATOR_NAV: NavSection[] = [
  * permissions on the server, so keep these to pages the role can open.
  */
 const NAV: Record<Role, NavSection[]> = {
-    owner: [{ label: "Property", pages: ["overview", "incidents", "evidence"] }],
+    owner: [{ label: "Property", pages: ["overview", "incidents"] }],
     operator: OPERATOR_NAV,
     // everything an operator has, and the accounts
     admin: [...OPERATOR_NAV, { label: "Administration", pages: ["users"] }],

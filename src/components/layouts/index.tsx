@@ -1,4 +1,4 @@
-import { ArrowRightIcon, LogInIcon } from "lucide-react";
+import { ArrowRightIcon, UserIcon } from "lucide-react";
 import { Link } from "../link";
 import {
     Navbar,
@@ -90,14 +90,12 @@ export function DefaultNavbarLayout(props: LayoutProps) {
                         <>
                             <Button
                                 variant="outline"
-                                size="lg"
+                                size="icon-lg"
                                 aria-label="Owner portal"
-                                className="lg:max-xl:w-14 lg:max-xl:px-0 lg:max-xl:has-data-[icon=inline-start]:pl-0"
+                                title="Owner portal"
                                 render={(
                                     <Link to="/command">
-                                        <LogInIcon data-icon="inline-start" />
-                                        {/* icon-only between lg and xl, where the bar runs out of room */}
-                                        <span className="lg:max-xl:sr-only">Owner portal</span>
+                                        <UserIcon />
                                     </Link>
                                 )}
                             />
