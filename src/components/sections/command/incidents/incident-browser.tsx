@@ -100,9 +100,7 @@ export function IncidentBrowser({ incidents, initialFilters, exportName, sites =
                 <CardTitle>
                     {results.length} {results.length === 1 ? "incident" : "incidents"}
                 </CardTitle>
-                <CardDescription>
-                    {filtered ? `Filtered from ${incidents.length} on record.` : "Newest first."}
-                </CardDescription>
+                {filtered && <CardDescription>Filtered from {incidents.length} on record.</CardDescription>}
                 <CardAction>
                     <Button variant="outline" size="xs" disabled={!results.length} onClick={exportCsv}>
                         <DownloadIcon data-icon="inline-start" />

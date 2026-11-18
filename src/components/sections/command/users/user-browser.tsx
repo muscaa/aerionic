@@ -173,9 +173,7 @@ export function UserBrowser({ users, selfId }: UserBrowserProps) {
                 <CardTitle>
                     {results.length} {results.length === 1 ? "user" : "users"}
                 </CardTitle>
-                <CardDescription>
-                    {filtered ? `Filtered from ${users.length}.` : "Newest first."}
-                </CardDescription>
+                {filtered && <CardDescription>Filtered from {users.length}.</CardDescription>}
                 <CardAction>
                     <AddUserDialog />
                 </CardAction>

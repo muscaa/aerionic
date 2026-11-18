@@ -14,7 +14,6 @@ import {
 import type { Owner, Viewer } from "@type/command";
 import { Button } from "@/components/ui/button";
 import {
-    CommandPageHeader,
     ReportIncidentDialog,
     reportSites,
     StatGrid,
@@ -30,8 +29,6 @@ import {
     SiteStatusList,
 } from "@/components/sections/command/overview";
 
-const firstName = (name: string) => name.split(/\s+/)[0];
-
 async function OwnerOverview({ viewer, owner }: { viewer: Viewer; owner: Owner }) {
     const property = await getSelectedProperty(owner);
     const [incidents, live, now] = await Promise.all([
@@ -44,8 +41,6 @@ async function OwnerOverview({ viewer, owner }: { viewer: Viewer; owner: Owner }
 
     return (
         <>
-            <CommandPageHeader eyebrow={owner.company} title={`Welcome back, ${firstName(owner.name)}`} />
-
             {liveHere && <LiveBanner incident={liveHere} now={now} />}
 
             <PropertyStats stats={stats} />
@@ -74,8 +69,6 @@ async function OperatorOverview({ viewer }: { viewer: Exclude<Viewer, { role: "o
 
     return (
         <>
-            <CommandPageHeader eyebrow="Aerionic Command" title={`Welcome back, ${firstName(viewer.user.name)}`} />
-
             <StatGrid
                 items={[
                     { value: String(stats.live), label: "Active incidents", tone: stats.live ? "destructive" : "default" },

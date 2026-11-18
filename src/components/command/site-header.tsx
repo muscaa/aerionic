@@ -13,7 +13,6 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeToggle } from "./theme-toggle";
@@ -70,9 +69,7 @@ export function CommandSiteHeader() {
                     })}
                 </BreadcrumbList>
             </Breadcrumb>
-            {/* TODO: drop once the portal runs on real data */}
-            <Badge variant="outline" className="ml-auto max-sm:hidden">Demo data</Badge>
-            <ThemeToggle className="-mr-2 shrink-0 max-sm:ml-auto" />
+            <ThemeToggle className="-mr-2 ml-auto shrink-0" />
         </header>
     );
 }
