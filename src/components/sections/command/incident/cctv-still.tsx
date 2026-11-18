@@ -37,7 +37,8 @@ export function CctvStill({ id, cameraId, zone, at, vehicle, aerial, status = "S
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             preserveAspectRatio="xMidYMid slice"
             aria-hidden="true"
-            className={cn("block size-full", aerial && "contrast-125 grayscale", className)}
+            // a night-time camera frame, so it stays dark in light mode too
+            className={cn("block size-full theme-dark", aerial && "contrast-125 grayscale", className)}
         >
             <defs>
                 <linearGradient id={ids.sky} x1="0" y1="0" x2="0" y2="1">

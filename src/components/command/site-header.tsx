@@ -16,6 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { ThemeToggle } from "./theme-toggle";
 
 const SEGMENT_LABELS: Record<string, string> = {
     active: "Active incidents",
@@ -40,7 +41,7 @@ function useCrumbs() {
     ];
 }
 
-/** The bar above every portal page: sidebar toggle and where you are. */
+/** The bar above every portal page: sidebar toggle, where you are, and the light / dark switch. */
 export function CommandSiteHeader() {
     const crumbs = useCrumbs();
 
@@ -71,6 +72,7 @@ export function CommandSiteHeader() {
             </Breadcrumb>
             {/* TODO: drop once the portal runs on real data */}
             <Badge variant="outline" className="ml-auto max-sm:hidden">Demo data</Badge>
+            <ThemeToggle className="-mr-2 shrink-0 max-sm:ml-auto" />
         </header>
     );
 }

@@ -66,7 +66,8 @@ export function CommandSidebarLayout({ viewer, activePropertyId, liveCount, side
  */
 export function AuthLayout(props: LayoutProps) {
     return (
-        <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        // sign-in belongs to the marketing site's look, so it stays dark too
+        <div className="theme-dark grid min-h-0 flex-1 bg-background lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
             <AuthHero className="max-lg:hidden" />
 
             <div className="flex min-h-0 flex-col overflow-y-auto">
@@ -83,37 +84,39 @@ export function AuthLayout(props: LayoutProps) {
 
 export function DefaultNavbarLayout(props: LayoutProps) {
     return (
-        <NavbarLayout
-            nav={(
-                <Navbar
-                    right={(
-                        <>
-                            <Button
-                                variant="outline"
-                                size="icon-lg"
-                                aria-label="Owner portal"
-                                title="Owner portal"
-                                render={(
-                                    <Link to="/command">
-                                        <UserIcon />
-                                    </Link>
-                                )}
-                            />
-                            <Button
-                                size="lg"
-                                render={(
-                                    <Link to="/contact">
-                                        Discuss your site
-                                        <ArrowRightIcon data-icon="inline-end" />
-                                    </Link>
-                                )}
-                            />
-                        </>
-                    )}
-                />
-            )}
-        >
-            {props.children}
-        </NavbarLayout>
+        <div className="theme-dark flex min-h-0 flex-1 flex-col bg-background">
+            <NavbarLayout
+                nav={(
+                    <Navbar
+                        right={(
+                            <>
+                                <Button
+                                    variant="outline"
+                                    size="icon-lg"
+                                    aria-label="Owner portal"
+                                    title="Owner portal"
+                                    render={(
+                                        <Link to="/command">
+                                            <UserIcon />
+                                        </Link>
+                                    )}
+                                />
+                                <Button
+                                    size="lg"
+                                    render={(
+                                        <Link to="/contact">
+                                            Discuss your site
+                                            <ArrowRightIcon data-icon="inline-end" />
+                                        </Link>
+                                    )}
+                                />
+                            </>
+                        )}
+                    />
+                )}
+            >
+                {props.children}
+            </NavbarLayout>
+        </div>
     );
 }

@@ -6,7 +6,7 @@ export default async function NotFound() {
         <Main
             size="screen"
             align="center"
-            className="gap-6 text-center"
+            className="theme-dark gap-6 bg-background text-center"
         >
             <TextSpan variant="muted" size="sm" font="mono1">
                 404 · page not found
