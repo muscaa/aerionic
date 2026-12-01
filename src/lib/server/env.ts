@@ -23,8 +23,8 @@ const schema = z.object({
 });
 
 /**
- * `next build` loads server modules to see what each route is, without the server's env; it's checked when the server
- * starts instead (`src/instrumentation.ts`). Nothing reads these while building.
+ * `next build` loads server modules to see what each route is, without the server's env, so it isn't checked while
+ * building. Nothing reads these then.
  */
 export const isBuilding = process.env.NEXT_PHASE === "phase-production-build";
 

@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env*
+# local only: the workflow engine's dev runs, tool caches, the deploy files and the other images' sources
+.workflow-data
+.swc
+.vscode
+.claude
+*.tsbuildinfo
+deploy
+docker
