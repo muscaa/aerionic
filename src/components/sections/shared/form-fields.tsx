@@ -116,7 +116,8 @@ export function SelectField({
                 >
                     <SelectValue placeholder="Select…" />
                 </SelectTrigger>
-                <SelectContent>
+                {/* the list renders in <body>, outside the marketing pages' dark wrapper */}
+                <SelectContent className="theme-dark">
                     {options.map((option) => (
                         <SelectItem key={option} value={option}>
                             {option}

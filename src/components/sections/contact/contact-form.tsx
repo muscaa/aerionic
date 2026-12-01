@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRightIcon } from "lucide-react";
 
+import { useCaptcha } from "@/hooks/captcha";
 import { useContact } from "@/hooks/contact";
 import {
     ALARM_VOLUMES,
@@ -25,7 +26,14 @@ import {
 } from "@/components/sections/shared";
 
 function ContactFormFields({ onReset }: { onReset: () => void }) {
-    const { action, isPending, errors, succeeded } = useContact();
+    const { state, action, isPending, errors, error, succeeded } = useContact();
+    const captcha = useCaptcha();
+    const { reset: resetCaptcha } = captcha;
+
+    // each token works once: get a new one after every attempt
+    useEffect(() => {
+        if (state) resetCaptcha();
+    }, [state, resetCaptcha]);
 
     if (succeeded) {
         return (
@@ -147,6 +155,9 @@ function ContactFormFields({ onReset }: { onReset: () => void }) {
                     />
                 </FieldShell>
 
+                {error && <FieldError>{error}</FieldError>}
+                {captcha.widget}
+
                 <div className="flex flex-wrap items-center justify-between gap-5">
                     <Field
                         orientation="horizontal"
@@ -166,7 +177,7 @@ function ContactFormFields({ onReset }: { onReset: () => void }) {
                         {errors?.consent?.errors?.length ? (
                             <FieldError
                                 className="w-full"
-                                errors={errors.consent.errors.map((message) => ({
+                                errors={errors.consent.errors.map((message: string) => ({
                                     message,
                                 }))}
                             />

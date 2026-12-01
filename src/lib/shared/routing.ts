@@ -2,11 +2,11 @@ import type { AppRoutes, AppRouteHandlerRoutes } from "../../../.next/types/rout
 import { redirect as nextRedirect } from "next/navigation";
 
 type UrlRoutes<T extends string> =
-    T extends `${infer Head}[${infer _Param}]${infer Tail}`
+    T extends `${infer Head}[${string}]${infer Tail}`
     ? `${Head}${string}${UrlRoutes<Tail>}`
     : T;
 export type UrlRoute = UrlRoutes<AppRoutes | AppRouteHandlerRoutes>;
-export type SearchParam = [name: string, value: any];
+export type SearchParam = [name: string, value: unknown];
 
 export function toUrl(url: string, searchParams?: SearchParam[]) {
     return `${url}${searchParams?.length ? `?${searchParams.map(([name, value]) => `${name}=${encodeURIComponent(String(value))}`).join("&")}` : ""}`;

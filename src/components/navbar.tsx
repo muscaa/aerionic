@@ -2,27 +2,41 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRightIcon } from "lucide-react";
 
 import { cn } from "@shared/shadcn/utils";
+import type { UrlRoute } from "@shared/routing";
+import type { Single } from "@type/utils";
 import { Logo } from "./logo";
 import { Link } from "./link";
 import { TextLink } from "./typography";
-import { Button } from "./ui/button";
+
+export type NavLink = {
+    label: string;
+    /** Only active on this exact path, not on the routes nested under it. */
+    exact?: boolean;
+} & Single<{ to: UrlRoute; href: string }>;
 
 /** Shared by the desktop row and the collapsing panel, so they can't drift. */
 export const NAV_LINKS = [
-    { label: "Overview", to: "/" },
+    { label: "Overview", to: "/", exact: true },
     { label: "Solutions", to: "/solutions" },
     { label: "Industries", to: "/industries" },
     { label: "Partners", to: "/partners" },
-] as const;
+] as const satisfies readonly NavLink[];
 
 const MENU_ID = "navbar-menu";
 
 function useIsActive() {
     const pathname = usePathname();
-    return (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+    return ({ to, href, exact }: NavLink) => {
+        const path = to ?? href;
+        return exact ? pathname === path : pathname.startsWith(path);
+    };
+}
+
+/** The destination props `TextLink` takes, without the label or match rules. */
+function linkProps(link: NavLink): Single<{ to: UrlRoute; href: string }> {
+    return link.to !== undefined ? { to: link.to } : { href: link.href };
 }
 
 export interface NavbarRootProps {
@@ -52,21 +66,21 @@ export function NavbarContent(props: NavbarContentProps) {
 }
 
 /** Horizontal links; the panel below takes over under `lg`. */
-function NavbarLinks() {
+function NavbarLinks({ links }: { links: readonly NavLink[] }) {
     const isActive = useIsActive();
 
     return (
         <div className="flex items-center gap-8">
-            {NAV_LINKS.map((link) => (
+            {links.map((link) => (
                 <TextLink
-                    key={link.to}
-                    to={link.to}
+                    key={link.label}
+                    {...linkProps(link)}
                     variant="ghost"
                     size="eyebrow"
                     font="mono1"
                     className={cn(
                         "relative py-2",
-                        isActive(link.to) &&
+                        isActive(link) &&
                             "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-primary"
                     )}
                 >
@@ -108,9 +122,14 @@ function BurgerButton({
  * page behind it stays exactly where it was.
  */
 function NavbarMenuPanel({
+    links,
+    actions,
     open,
     onNavigate,
 }: {
+    links: readonly NavLink[];
+    /** The bar's `right` slot, stacked full-width under the links. */
+    actions?: React.ReactNode;
     open: boolean;
     onNavigate: () => void;
 }) {
@@ -122,21 +141,21 @@ function NavbarMenuPanel({
             inert={!open}
             className={cn(
                 "absolute inset-x-0 top-full overflow-hidden bg-card transition-[max-height] duration-400 ease-brand lg:hidden",
-                open ? "max-h-96 border-b border-border" : "max-h-0"
+                open ? "max-h-[32rem] border-b border-border" : "max-h-0"
             )}
         >
             <div className="flex flex-col py-2">
-                {NAV_LINKS.map((link) => (
+                {links.map((link) => (
                     <TextLink
-                        key={link.to}
-                        to={link.to}
+                        key={link.label}
+                        {...linkProps(link)}
                         variant="ghost"
                         size="eyebrow"
                         font="mono1"
                         onClick={onNavigate}
                         className={cn(
                             "relative px-6 py-4",
-                            isActive(link.to) &&
+                            isActive(link) &&
                                 "text-foreground after:absolute after:bottom-2.5 after:left-6 after:h-px after:w-4.5 after:bg-primary"
                         )}
                     >
@@ -144,6 +163,11 @@ function NavbarMenuPanel({
                     </TextLink>
                 ))}
             </div>
+            {actions && (
+                <div className="grid gap-3 border-t border-border-soft px-6 pt-5 pb-6 *:w-full">
+                    {actions}
+                </div>
+            )}
         </div>
     );
 }
@@ -151,11 +175,15 @@ function NavbarMenuPanel({
 export interface NavbarProps {
     left?: React.ReactNode;
     middle?: React.ReactNode;
+    /** Actions beside the links; under `lg` they move to the bottom of the menu panel. */
     right?: React.ReactNode;
+    /** Feeds both the desktop row and the mobile panel; defaults to the marketing links. */
+    links?: readonly NavLink[];
     className?: string;
 }
 
 export function Navbar(props: NavbarProps) {
+    const links = props.links ?? NAV_LINKS;
     const [open, setOpen] = useState(false);
     const pathname = usePathname();
     const [openedAt, setOpenedAt] = useState(pathname);
@@ -181,20 +209,25 @@ export function Navbar(props: NavbarProps) {
                     )
                 }
 
-                {/* Both slots fold into the panel under `lg`. */}
+                {/* Both slots fold into the menu panel under `lg`. */}
                 <div className="max-lg:hidden">
-                    {props.middle ?? <NavbarLinks />}
+                    {props.middle ?? <NavbarLinks links={links} />}
                 </div>
 
                 <div className="flex items-center gap-3">
                     {props.right && (
-                        <div className="max-lg:hidden">{props.right}</div>
+                        <div className="flex items-center gap-3 max-lg:hidden">{props.right}</div>
                     )}
                     <BurgerButton open={open} onToggle={() => setOpen((v) => !v)} />
                 </div>
             </NavbarContent>
 
-            <NavbarMenuPanel open={open} onNavigate={() => setOpen(false)} />
+            <NavbarMenuPanel
+                links={links}
+                actions={props.right}
+                open={open}
+                onNavigate={() => setOpen(false)}
+            />
         </NavbarRoot>
     );
 }

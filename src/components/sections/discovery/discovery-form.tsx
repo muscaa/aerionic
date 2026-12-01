@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRightIcon } from "lucide-react";
 
+import { useCaptcha } from "@/hooks/captcha";
 import { useDiscovery } from "@/hooks/discovery";
 import {
     COMPANY_SIZES,
@@ -24,7 +25,14 @@ import {
 } from "@/components/sections/shared";
 
 function DiscoveryFormFields({ onReset }: { onReset: () => void }) {
-    const { action, isPending, errors, succeeded } = useDiscovery();
+    const { state, action, isPending, errors, error, succeeded } = useDiscovery();
+    const captcha = useCaptcha();
+    const { reset: resetCaptcha } = captcha;
+
+    // each token works once: get a new one after every attempt
+    useEffect(() => {
+        if (state) resetCaptcha();
+    }, [state, resetCaptcha]);
 
     if (succeeded) {
         return (
@@ -146,6 +154,9 @@ function DiscoveryFormFields({ onReset }: { onReset: () => void }) {
                     />
                 </FieldShell>
 
+                {error && <FieldError>{error}</FieldError>}
+                {captcha.widget}
+
                 <div className="flex flex-wrap items-center justify-between gap-5">
                     <Field
                         orientation="horizontal"
@@ -165,7 +176,7 @@ function DiscoveryFormFields({ onReset }: { onReset: () => void }) {
                         {errors?.consent?.errors?.length ? (
                             <FieldError
                                 className="w-full"
-                                errors={errors.consent.errors.map((message) => ({
+                                errors={errors.consent.errors.map((message: string) => ({
                                     message,
                                 }))}
                             />

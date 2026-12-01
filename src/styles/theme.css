@@ -85,7 +85,7 @@
     --ease-brand: cubic-bezier(0.22, 0.7, 0.24, 1);
 
     --shadow-glow: 0 10px 34px -12px rgba(47, 125, 246, 0.85);
-    --shadow-lift: 0 24px 60px rgba(0, 0, 0, 0.8), 0 2px 26px rgba(0, 0, 0, 0.5);
+    --shadow-lift: var(--lift);
 
     --container-8xl: 88rem;
     --container-wrap: 76.25rem;
@@ -146,7 +146,111 @@
     --chart-4: color-mix(in oklab, black 15%, var(--primary));
     --chart-5: color-mix(in oklab, black 30%, var(--primary));
 
+    --color1: var(--blue);
+    --color1-hi: var(--blue-hi);
+    --color1-lift: var(--blue-lift);
+    --color1-dark: var(--blue-dark);
+    --color1-deep-dark: var(--blue-deep-dark);
+    --color1-line: var(--blue-line);
+    --color1-background: var(--blue-background);
+
+    --color2: var(--green);
+    --color2-line: var(--green-line);
+    --color2-background: var(--green-background);
+
+    --color3: var(--amber);
+    --color3-line: var(--amber-line);
+    --color3-background: var(--amber-background);
+
+    --color4: var(--red);
+    --color4-line: var(--red-line);
+    --color4-background: var(--red-background);
+
+    --lift: 0 24px 60px rgba(0, 0, 0, 0.8), 0 2px 26px rgba(0, 0, 0, 0.5);
+
     @apply scheme-dark text-foreground;
+}
+
+/*
+ * Light mode. Same roles as `theme-dark`; the brand blue is kept, and the
+ * status colours step darker so they still read on white. The marketing site
+ * opts out by wrapping itself in `theme-dark`.
+ */
+@utility theme-light {
+    --background: var(--paper);
+    --foreground: var(--ink-dark);
+    --foreground-soft: var(--ink-dark-soft);
+
+    --card: var(--sheet);
+    --card-foreground: var(--foreground);
+
+    --popover: var(--sheet);
+    --popover-foreground: var(--foreground);
+
+    --primary: var(--blue);
+    --primary-hover: var(--blue-dark);
+    --primary-foreground: #FFFFFF;
+
+    --secondary: var(--sheet-2);
+    --secondary-foreground: var(--foreground);
+
+    --muted: var(--sheet-3);
+    --muted-foreground: var(--slate);
+    --muted-foreground-soft: var(--slate-soft);
+
+    --accent: var(--blue-background);
+    --accent-foreground: var(--blue-dark);
+
+    --border: var(--line);
+    --border-soft: var(--line-soft);
+    --input: var(--line-strong);
+    --input-hover: var(--line-hover);
+    --input-background: var(--sheet);
+    --ring: var(--blue);
+
+    --sidebar: var(--card);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+
+    --informative: var(--blue);
+    --success: var(--green-strong);
+    --warning: var(--amber-strong);
+    --destructive: var(--red-strong);
+
+    --chart-1: color-mix(in oklab, white 30%, var(--primary));
+    --chart-2: color-mix(in oklab, white 15%, var(--primary));
+    --chart-3: var(--primary);
+    --chart-4: color-mix(in oklab, black 15%, var(--primary));
+    --chart-5: color-mix(in oklab, black 30%, var(--primary));
+
+    --color1: var(--blue);
+    --color1-hi: var(--blue-dark);
+    --color1-lift: var(--blue-dark);
+    --color1-dark: var(--blue-dark);
+    --color1-deep-dark: var(--blue-deep-dark);
+    --color1-line: rgba(14, 95, 216, 0.40);
+    --color1-background: rgba(47, 125, 246, 0.08);
+
+    --color2: var(--green-strong);
+    --color2-line: rgba(19, 137, 74, 0.40);
+    --color2-background: rgba(19, 137, 74, 0.08);
+
+    --color3: var(--amber-strong);
+    --color3-line: rgba(179, 95, 0, 0.40);
+    --color3-background: rgba(179, 95, 0, 0.08);
+
+    --color4: var(--red-strong);
+    --color4-line: rgba(210, 58, 53, 0.40);
+    --color4-background: rgba(210, 58, 53, 0.07);
+
+    --lift: 0 24px 60px rgba(10, 30, 60, 0.16), 0 2px 12px rgba(10, 30, 60, 0.08);
+
+    @apply scheme-light text-foreground;
 }
 
 :root {
@@ -192,25 +296,31 @@
     --grey: #8494AC; /* muted foreground */
     --grey-soft: #5D6B82; /* muted foreground soft */
 
-    --color1: var(--blue);
-    --color1-hi: var(--blue-hi);
-    --color1-lift: var(--blue-lift);
-    --color1-dark: var(--blue-dark);
-    --color1-deep-dark: var(--blue-deep-dark);
-    --color1-line: var(--blue-line);
-    --color1-background: var(--blue-background);
+    /* light mode (see theme-light) */
+    --paper: #F3F6FA; /* background */
+    --sheet: #FFFFFF; /* card / popover */
+    --sheet-2: #EDF1F7; /* secondary */
+    --sheet-3: #E7ECF4; /* muted */
 
-    --color2: var(--green);
-    --color2-line: var(--green-line);
-    --color2-background: var(--green-background);
+    --line: rgba(16, 42, 84, 0.13); /* border */
+    --line-soft: rgba(16, 42, 84, 0.07); /* border soft */
+    --line-strong: rgba(16, 42, 84, 0.20); /* input */
+    --line-hover: rgba(16, 42, 84, 0.36); /* input hover */
 
-    --color3: var(--amber);
-    --color3-line: var(--amber-line);
-    --color3-background: var(--amber-background);
+    --ink-dark: #0A1424; /* foreground */
+    --ink-dark-soft: #34425A; /* foreground soft */
+    --slate: #5B6A82; /* muted foreground */
+    --slate-soft: #8291A8; /* muted foreground soft */
 
-    --color4: var(--red);
-    --color4-line: var(--red-line);
-    --color4-background: var(--red-background);
+    --green-strong: #13894A;
+    --amber-strong: #B35F00;
+    --red-strong: #D23A35;
 
     @apply theme-dark;
 }
+
+/* next-themes puts `light` on <html> when the portal's toggle picks it */
+:root.light {
+    @apply theme-light;
+}
+

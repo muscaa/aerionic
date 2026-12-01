@@ -1,0 +1,56 @@
+# The site. `migrate` brings the database up to date first, then the app starts. Deployed from Portainer (Repository,
+# deploy/stacks/app/compose.yml); a release is changing APP_VERSION.
+#
+# The stack's variables reach the containers through `environment:` below, each one naming a variable Portainer
+# substitutes. Portainer only makes a stack's variables available for substitution; it writes no file beside this
+# one, so `env_file:` has nothing to read and every variable the app needs has to be listed here. `:?` marks the
+# ones src/lib/server/env.ts requires, so a missing one fails the deploy instead of crash-looping the container.
+#
+# NEXT_PUBLIC_URL and NEXT_PUBLIC_TURNSTILE_SITE_KEY aren't here: `next build` writes them into the image, from the
+# repository's Actions variables (see .github/workflows/images.yml).
+name: app
+
+services:
+    migrate:
+        image: ghcr.io/${GITHUB_OWNER:?set GITHUB_OWNER}/aerionic:${APP_VERSION:?set APP_VERSION}
+        command: ["node", ".next/migrate.cjs"]
+        # server/migrate.ts reads nothing else
+        environment:
+            DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+        restart: "no"
+        networks:
+            - aerionic
+
+    aerionic:
+        image: ghcr.io/${GITHUB_OWNER}/aerionic:${APP_VERSION}
+        restart: unless-stopped
+        environment:
+            DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+            BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET, at least 32 characters}
+            # emails come from here, its domain verified in Resend
+            MAIL_SENDER_ADDRESS: ${MAIL_SENDER_ADDRESS:?set MAIL_SENDER_ADDRESS}
+            # the rest are optional; empty means the feature is off
+            # without it, emails (verification, password links, sign-in codes) only reach the container's log
+            RESEND_API_KEY: ${RESEND_API_KEY:-}
+            CONTACT_INBOX_ADDRESS: ${CONTACT_INBOX_ADDRESS:-}
+            # set together with the image's NEXT_PUBLIC_TURNSTILE_SITE_KEY
+            TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+            # workflow runs are kept in Postgres, so they survive restarts and redeploys (src/instrumentation.ts)
+            WORKFLOW_TARGET_WORLD: "@workflow/world-postgres"
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 30s
+        # only one: the nightly jobs, the demo incidents kept in memory and the workflow worker all expect a single
+        # instance
+        networks:
+            - aerionic
+
+networks:
+    aerionic:
+        external: true

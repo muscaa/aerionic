@@ -1,0 +1,238 @@
+/**
+ * Shapes and option values for the owner portal under `/command`. The demo
+ * data source in `@server/command` builds these; a real backend should return
+ * the same shapes so the views don't change.
+ */
+
+export const OUTCOMES = [
+    "False alarm",
+    "Resolved on site",
+    "Intruder left site",
+    "Passed to police",
+    "Authorised vehicle",
+    "Equipment fault",
+] as const;
+
+export const INCIDENT_TYPES = [
+    "Intrusion alert",
+    "Perimeter breach",
+    "Loitering",
+    "Vehicle on site out of hours",
+    "Tamper alarm",
+    "Unauthorised access",
+] as const;
+
+export const ZONES = [
+    "Main gate",
+    "Trailer park",
+    "North fence line",
+    "East yard",
+    "Loading bay",
+    "Car park",
+    "Rear compound",
+    "Office entrance",
+] as const;
+
+export const PROPERTY_KINDS = [
+    "Logistics & warehouse",
+    "Vehicle compound",
+    "Construction site",
+    "Estate",
+    "Solar farm",
+    "Industrial site",
+] as const;
+
+/** How far back the incidents list looks; `days: null` means no limit. */
+export const INCIDENT_PERIODS = [
+    { value: "all", label: "All time", days: null },
+    { value: "7", label: "Last 7 days", days: 7 },
+    { value: "30", label: "Last 30 days", days: 30 },
+    { value: "90", label: "Last 90 days", days: 90 },
+] as const;
+
+export const CAMERA_STATES = ["Online", "Degraded", "Offline"] as const;
+
+/** A site's standing status. "Active incident" is never stored — it's derived from the live incidents. */
+export const SITE_STATUSES = ["monitoring", "attention", "paused"] as const;
+
+/** How an operator classifies the camera event under review. */
+export const CLASSIFICATIONS = ["Person", "Vehicle", "Unknown", "False alarm"] as const;
+
+/** Requests that need the drone overhead. */
+export const DETERRENCE_REQUESTS = ["Spotlight", "Voice challenge", "Drone siren"] as const;
+
+/** Requests handled on the ground. */
+export const SITE_RESPONSE_REQUESTS = ["Site alarm", "Dispatch security", "Call police"] as const;
+
+export type Outcome = (typeof OUTCOMES)[number];
+export type CameraState = (typeof CAMERA_STATES)[number];
+export type SiteStatus = (typeof SITE_STATUSES)[number];
+export type Classification = (typeof CLASSIFICATIONS)[number];
+export type DeterrenceRequest = (typeof DETERRENCE_REQUESTS)[number];
+export type SiteResponseRequest = (typeof SITE_RESPONSE_REQUESTS)[number];
+export type ResponseRequest = DeterrenceRequest | SiteResponseRequest;
+export type IncidentPeriod = (typeof INCIDENT_PERIODS)[number]["value"];
+export type IncidentType = (typeof INCIDENT_TYPES)[number];
+export type Zone = (typeof ZONES)[number];
+export type PropertyKind = (typeof PROPERTY_KINDS)[number];
+
+export interface Camera {
+    id: string;
+    zone: Zone;
+    state: CameraState;
+    model: string;
+}
+
+export interface Property {
+    id: string;
+    name: string;
+    kind: PropertyKind;
+    address: string;
+    /** Drives the generated site plan, so a property always draws the same. */
+    seed: number;
+    road: string;
+    cameras: Camera[];
+    retentionDays: number;
+    customerSince: string;
+    /** The company that owns the property, i.e. which owner account sees it. */
+    ownerCompany: string;
+    region: string;
+    status: SiteStatus;
+    /** Who watches the site, e.g. "24/7 remote monitoring". */
+    supervision: string;
+    /** Who flies the drone when one is requested. */
+    aerialPartner: string;
+    recording: string;
+    connection: string;
+}
+
+export type IncidentEventKind =
+    | "alert"
+    | "review"
+    | "note"
+    | "drone"
+    | "police"
+    | "done";
+
+export interface IncidentEvent {
+    kind: IncidentEventKind;
+    /** Epoch milliseconds. */
+    at: number;
+    title: string;
+    detail: string;
+}
+
+export interface Evidence {
+    name: string;
+    label: string;
+    size: string;
+    kind: "video" | "drone" | "file";
+}
+
+export interface Incident {
+    id: string;
+    propertyId: string;
+    propertyName: string;
+    address: string;
+    /** Epoch milliseconds the alert was raised. */
+    at: number;
+    type: IncidentType;
+    outcome: Outcome;
+    cameraId: string;
+    zone: Zone;
+    /** Whether an aerial unit was deployed. */
+    aerial: boolean;
+    reviewSeconds: number;
+    durationSeconds: number;
+    status: "Resolved" | "Closed";
+    policeRef: string | null;
+    events: IncidentEvent[];
+    evidence: Evidence[];
+    /** Raised to walk the workflow, not by a real alarm. */
+    test?: boolean;
+}
+
+/** Drone requests are acknowledged by flight operations, then the drone is overhead. */
+export type DroneStage = "idle" | "requested" | "acknowledged" | "airborne";
+
+/** An incident still being handled. Becomes an `Incident` once resolved. */
+export interface LiveIncident {
+    id: string;
+    propertyId: string;
+    propertyName: string;
+    address: string;
+    cameraId: string;
+    zone: Zone;
+    type: IncidentType;
+    /** Epoch milliseconds. */
+    openedAt: number;
+    test: boolean;
+    description: string;
+    reportedBy: string;
+    assignedTo: string;
+    classification: Classification | null;
+    classifiedAt: number | null;
+    drone: {
+        stage: DroneStage;
+        unit: string;
+        /** Percent. */
+        battery: number;
+        requestedAt: number | null;
+        acknowledgedAt: number | null;
+        airborneAt: number | null;
+    };
+    requests: { kind: ResponseRequest; at: number }[];
+    events: IncidentEvent[];
+}
+
+export interface IncidentStats {
+    lastMonth: number;
+    total: number;
+    averageReviewSeconds: number;
+}
+
+export interface IncidentFilters {
+    /** Free text, matched against reference, zone, camera, type and outcome. */
+    query: string;
+    /** A property id, or every property the viewer can see. */
+    site: string;
+    outcome: Outcome | "all";
+    period: IncidentPeriod;
+}
+
+export interface NotificationPreferences {
+    incidentOpened: boolean;
+    passedToPolice: boolean;
+    weeklySummary: boolean;
+}
+
+export interface Operator {
+    name: string;
+    email: string;
+    company: string;
+    title: string;
+}
+
+/**
+ * Who is looking at the portal: owners see their own properties; operators and admins run the whole workspace. What
+ * each may do is in `@shared/auth`'s roles: check with `can(viewer, …)`.
+ */
+export type Viewer =
+    | { role: "owner"; user: Owner }
+    | { role: "operator" | "admin"; user: Operator };
+
+export interface WorkspaceStats {
+    live: number;
+    sites: number;
+    monitoring: number;
+    attention: number;
+    lastMonth: number;
+}
+
+export interface Owner {
+    name: string;
+    email: string;
+    company: string;
+    properties: Property[];
+    notifications: NotificationPreferences;
+}

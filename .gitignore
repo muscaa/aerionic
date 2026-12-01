@@ -9,7 +9,6 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-package-lock.json
 .swc
 
 # testing
@@ -50,3 +49,7 @@ next-env.d.ts
 # IDE
 /.vscode
 /.claude
+
+# workflow engine: local runs in development, and its build output
+.workflow-data
+/src/app/.well-known/workflow

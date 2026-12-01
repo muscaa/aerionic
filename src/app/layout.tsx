@@ -72,7 +72,8 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en-GB">
+        // next-themes sets the theme class before hydration
+        <html lang="en-GB" suppressHydrationWarning>
             <body
                 className={cn(`${inter.variable} ${ibmPlexMono.variable} ${saira.variable} antialiased flex flex-col w-screen h-screen overflow-hidden`)}
             >
