@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@client/auth";
+import { sendPasswordLink } from "@/actions/users";
 import { ROLE_LABELS, ROLES, type Role } from "@shared/auth";
 import { formatDate } from "@shared/format";
 import type { AdminUser, UserStatus } from "@type/users";
@@ -51,7 +52,6 @@ import {
     AddUserDialog,
     DeleteUserDialog,
     EditUserDialog,
-    PASSWORD_PAGE,
 } from "./user-dialogs";
 
 const STATUS: Record<UserStatus, { label: string; variant: "success" | "warning" | "destructive" }> = {
@@ -99,7 +99,7 @@ function UserActions({ user, self }: { user: AdminUser; self: boolean }) {
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         onClick={() => quick(
-                            () => authClient.requestPasswordReset({ email: user.email, redirectTo: PASSWORD_PAGE }),
+                            () => sendPasswordLink(user.email),
                             `Sent ${user.email} a link to choose a password.`
                         )}
                     >

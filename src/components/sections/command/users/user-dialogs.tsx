@@ -4,6 +4,7 @@ import { useState } from "react";
 import { UserPlusIcon } from "lucide-react";
 
 import { authClient } from "@client/auth";
+import { sendPasswordLink } from "@/actions/users";
 import { DEFAULT_ROLE, ROLE_LABELS, ROLES, type Role } from "@shared/auth";
 import type { AdminUser } from "@type/users";
 import { useAuthAction } from "@/hooks/auth-action";
@@ -26,8 +27,6 @@ import {
 } from "@/components/ui/select";
 import { FieldShell, TextField } from "@/components/sections/shared";
 
-/** Where "choose a password" links lead; Better Auth adds the token. */
-export const PASSWORD_PAGE = "/reset-password";
 
 const ROLE_ITEMS = ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
 
@@ -68,7 +67,7 @@ export function AddUserDialog() {
                 data: { emailVerified: true },
             });
             if (created.error) return created;
-            return authClient.requestPasswordReset({ email, redirectTo: PASSWORD_PAGE });
+            return sendPasswordLink(email);
         }, `Added ${email}. They've been sent a link to choose a password.`);
 
         setError(failed);
