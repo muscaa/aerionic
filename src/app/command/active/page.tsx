@@ -18,7 +18,7 @@ export default async function Page() {
     const viewer = await getViewerFor({ incident: ["respond"] });
 
     const [live, now] = await Promise.all([getLiveIncidents(viewer), getServerTime()]);
-    const sites = reportSites(propertiesFor(viewer));
+    const sites = reportSites(await propertiesFor(viewer));
 
     return (
         <Card size="sm">

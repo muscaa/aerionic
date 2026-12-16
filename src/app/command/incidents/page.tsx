@@ -9,6 +9,7 @@ import {
 } from "@server/command";
 import { parseIncidentFilters } from "@shared/incidents";
 import { pageMetadata } from "@shared/seo";
+import { NoSites } from "@/components/sections/command/shared";
 import { IncidentBrowser } from "@/components/sections/command/incidents";
 
 export const metadata: Metadata = pageMetadata({
@@ -23,16 +24,19 @@ export default async function Page({ searchParams }: PageProps<"/command/inciden
 
     if (viewer.role === "owner") {
         const property = await getSelectedProperty(viewer.user);
+        if (!property) {
+            return <NoSites description="Your sites appear here once Aerionic has set them up." />;
+        }
         return (
             <IncidentBrowser
                 incidents={await getIncidents(property)}
                 initialFilters={{ ...filters, site: "all" }}
-                exportName={property.id}
+                exportName={property.code}
             />
         );
     }
 
-    const sites = propertiesFor(viewer);
+    const sites = await propertiesFor(viewer);
     return (
         <IncidentBrowser
             incidents={await getIncidentsFor(sites)}

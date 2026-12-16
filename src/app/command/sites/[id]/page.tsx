@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PlusIcon, SirenIcon } from "lucide-react";
+import { PencilIcon, PlusIcon, SirenIcon } from "lucide-react";
 
-import { getIncidents, getLiveIncidents, getServerTime, getSite, getViewerFor } from "@server/command";
+import { getIncidents, getLiveIncidents, getServerTime, getSiteByCode, getViewerFor } from "@server/command";
+import { getSiteFormValues } from "@server/command/sites";
+import { can } from "@shared/auth";
 import { pageMetadata } from "@shared/seo";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +14,7 @@ import {
     reportSites,
 } from "@/components/sections/command/shared";
 import { PropertyCameras, PropertyOverview, RecentIncidents } from "@/components/sections/command/overview";
-import { SiteDetails } from "@/components/sections/command/sites";
+import { DeleteSiteDialog, SiteDetails, SiteFormDialog, SiteOwners } from "@/components/sections/command/sites";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type Props = PageProps<"/command/sites/[id]">;
@@ -20,7 +22,7 @@ type Props = PageProps<"/command/sites/[id]">;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params;
     return pageMetadata({
-        title: id,
+        title: decodeURIComponent(id).toUpperCase(),
         description: "A site's status, cameras, connections and incidents.",
         path: `/command/sites/${id}`,
     });
@@ -30,13 +32,15 @@ export default async function Page({ params }: Props) {
     const { id } = await params;
     const viewer = await getViewerFor({ property: ["update"] });
 
-    const site = getSite(viewer, decodeURIComponent(id));
+    const site = await getSiteByCode(viewer, decodeURIComponent(id));
     if (!site) notFound();
 
-    const [incidents, live, now] = await Promise.all([
+    const admin = can(viewer, { property: ["update", "delete"], user: ["create"] });
+    const [incidents, live, now, formValues] = await Promise.all([
         getIncidents(site),
         getLiveIncidents(viewer),
         getServerTime(),
+        admin ? getSiteFormValues(site.id) : undefined,
     ]);
     const liveHere = live.filter((i) => i.propertyId === site.id);
     const sites = reportSites([site]);
@@ -44,11 +48,23 @@ export default async function Page({ params }: Props) {
     return (
         <>
             <CommandPageHeader
-                eyebrow={site.id}
+                eyebrow={site.code}
                 title={site.name}
                 description={`${site.kind} · ${site.address}`}
                 actions={(
                     <>
+                        {formValues && (
+                            <SiteFormDialog
+                                mode="edit"
+                                site={{ ...formValues, id: site.id }}
+                                trigger={(
+                                    <Button variant="outline" size="sm">
+                                        <PencilIcon data-icon="inline-start" />
+                                        Edit
+                                    </Button>
+                                )}
+                            />
+                        )}
                         <ReportIncidentDialog
                             sites={sites}
                             siteId={site.id}
@@ -70,6 +86,7 @@ export default async function Page({ params }: Props) {
                                 </Button>
                             )}
                         />
+                        {admin && <DeleteSiteDialog siteId={site.id} name={site.name} />}
                     </>
                 )}
             />
@@ -92,6 +109,7 @@ export default async function Page({ params }: Props) {
                 </div>
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-1">
                     <SiteDetails site={site} live={!!liveHere.length} />
+                    <SiteOwners siteId={site.id} owners={site.owners} editable={admin} />
                     <PropertyCameras property={site} />
                 </div>
             </div>

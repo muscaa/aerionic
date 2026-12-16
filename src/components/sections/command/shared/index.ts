@@ -14,3 +14,4 @@ export {
     StatusDot,
 } from "./status-badge";
 export { reportSites } from "./report-sites";
+export { NoSites, type NoSitesProps } from "./no-sites";

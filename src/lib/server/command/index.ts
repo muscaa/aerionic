@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -7,18 +8,19 @@ import type {
     Incident,
     IncidentStats,
     LiveIncident,
+    NotificationPreferences,
     Owner,
     Property,
     Viewer,
     WorkspaceStats,
 } from "@type/command";
-import { DEMO_OWNER, DEMO_SITES, generateIncidents } from "./demo";
 import { findLive, listLive, resolvedFor } from "./live";
+import { listSites, listSitesOwnedBy } from "./sites";
 
 /**
  * Data access for the portal. Who's signed in and their role come from the
- * session; everything else is served from the seeded demo data and the
- * in-memory live store until the database has it. Keep these signatures when
+ * session, sites from the database (`./sites`); incidents are still the
+ * in-memory live store until they get a table. Keep these signatures when
  * swapping the implementation so the pages don't need to change.
  */
 
@@ -27,19 +29,38 @@ export const PROPERTY_COOKIE = "command_property";
 
 const MONTH = 30 * 86_400_000;
 
+// TODO: store each owner's choices once notifications are sent
+const DEFAULT_NOTIFICATIONS: NotificationPreferences = {
+    incidentOpened: true,
+    passedToPolice: true,
+    weeklySummary: false,
+};
+
 /**
  * The signed-in user, as the portal shows them; signed-out visitors are sent to
  * the login page. Every portal page calls this, so it's also the portal's gate.
+ * Asked once per request, however many components call it.
  */
-export async function getViewer(): Promise<Viewer> {
+export const getViewer = cache(async (): Promise<Viewer> => {
     const { user } = await requireSession("/command");
     const role = primaryRole(user.role);
 
-    // TODO: an owner's company, properties and preferences are demo data until the database has them
-    return role === "owner"
-        ? { role, user: { ...DEMO_OWNER, name: user.name, email: user.email } }
-        : { role, user: { name: user.name, email: user.email, company: "Aerionic", title: ROLE_LABELS[role] } };
-}
+    if (role !== "owner") {
+        return { role, user: { name: user.name, email: user.email, company: "Aerionic", title: ROLE_LABELS[role] } };
+    }
+
+    const properties = await listSitesOwnedBy(user.id);
+    return {
+        role,
+        user: {
+            name: user.name,
+            email: user.email,
+            company: properties.find((p) => p.company)?.company ?? "",
+            properties,
+            notifications: DEFAULT_NOTIFICATIONS,
+        },
+    };
+});
 
 /** {@link getViewer}, for pages only some roles may open: for the rest the page doesn't exist. */
 export async function getViewerFor(permissions: Permissions): Promise<Viewer> {
@@ -48,22 +69,30 @@ export async function getViewerFor(permissions: Permissions): Promise<Viewer> {
     return viewer;
 }
 
-/** Every property the viewer may see: an owner's own, or the whole workspace. */
-export function propertiesFor(viewer: Viewer): Property[] {
-    return viewer.role === "owner" ? viewer.user.properties : DEMO_SITES;
+const allSites = cache(listSites);
+
+/** Every property the viewer may see: an owner's own, or every site for operators and admins. */
+export async function propertiesFor(viewer: Viewer): Promise<Property[]> {
+    return viewer.role === "owner" ? viewer.user.properties : allSites();
 }
 
-export function getSite(viewer: Viewer, id: string): Property | undefined {
-    return propertiesFor(viewer).find((p) => p.id === id);
+export async function getSite(viewer: Viewer, id: string): Promise<Property | undefined> {
+    return (await propertiesFor(viewer)).find((p) => p.id === id);
 }
 
-/** Falls back to the owner's first property when `id` is missing or unknown. */
-function resolveProperty(owner: Owner, id?: string): Property {
+/** By the reference in its link, e.g. S-1001 (case ignored). */
+export async function getSiteByCode(viewer: Viewer, code: string): Promise<Property | undefined> {
+    const wanted = code.toUpperCase();
+    return (await propertiesFor(viewer)).find((p) => p.code === wanted);
+}
+
+/** Falls back to the owner's first property when `id` is missing or unknown; undefined while they have none. */
+function resolveProperty(owner: Owner, id?: string): Property | undefined {
     return owner.properties.find((p) => p.id === id) ?? owner.properties[0];
 }
 
-/** The property picked in the owner's sidebar, or their first one. */
-export async function getSelectedProperty(owner: Owner): Promise<Property> {
+/** The property picked in the owner's sidebar, or their first one; undefined while they have none. */
+export async function getSelectedProperty(owner: Owner): Promise<Property | undefined> {
     const store = await cookies();
     return resolveProperty(owner, store.get(PROPERTY_COOKIE)?.value);
 }
@@ -77,11 +106,9 @@ export async function getSidebarOpen(): Promise<boolean> {
     return store.get("sidebar_state")?.value !== "false";
 }
 
-/** Resolved incidents for one property, newest first. */
+/** Resolved incidents for one property, newest first. Only this server's session until incidents get a table. */
 export async function getIncidents(property: Property): Promise<Incident[]> {
-    // a site still being commissioned has no alarm history of its own yet
-    const history = property.status === "paused" ? [] : generateIncidents(property);
-    return [...resolvedFor(property.id), ...history].sort((a, b) => b.at - a.at);
+    return resolvedFor(property.id).sort((a, b) => b.at - a.at);
 }
 
 /** Resolved incidents across several properties, newest first. */
@@ -95,7 +122,7 @@ export async function getIncidentsFor(properties: readonly Property[]): Promise<
  * so a link to an incident keeps working after switching property.
  */
 export async function getIncident(viewer: Viewer, id: string): Promise<Incident | undefined> {
-    for (const property of propertiesFor(viewer)) {
+    for (const property of await propertiesFor(viewer)) {
         const incident = (await getIncidents(property)).find((i) => i.id === id);
         if (incident) return incident;
     }
@@ -104,13 +131,13 @@ export async function getIncident(viewer: Viewer, id: string): Promise<Incident 
 
 /** Incidents still being handled at the viewer's properties, newest first. */
 export async function getLiveIncidents(viewer: Viewer): Promise<LiveIncident[]> {
-    const ids = new Set(propertiesFor(viewer).map((p) => p.id));
+    const ids = new Set((await propertiesFor(viewer)).map((p) => p.id));
     return listLive().filter((i) => ids.has(i.propertyId));
 }
 
 export async function getLiveIncident(viewer: Viewer, id: string): Promise<LiveIncident | undefined> {
     const incident = findLive(id);
-    return incident && getSite(viewer, incident.propertyId) ? incident : undefined;
+    return incident && (await getSite(viewer, incident.propertyId)) ? incident : undefined;
 }
 
 export async function getIncidentStats(incidents: readonly Incident[]): Promise<IncidentStats> {

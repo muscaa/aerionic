@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { getViewerFor, propertiesFor } from "@server/command";
 import { pageMetadata } from "@shared/seo";
+import { NoSites } from "@/components/sections/command/shared";
 import { SitePicker, SiteSettingsForm } from "@/components/sections/command/settings";
 
 export const metadata: Metadata = pageMetadata({
@@ -13,13 +14,16 @@ export const metadata: Metadata = pageMetadata({
 export default async function Page({ searchParams }: PageProps<"/command/settings">) {
     const viewer = await getViewerFor({ property: ["update"] });
 
-    const sites = propertiesFor(viewer);
+    const sites = await propertiesFor(viewer);
     const { site: siteParam } = await searchParams;
     const site = sites.find((s) => s.id === siteParam) ?? sites[0];
+    if (!site) {
+        return <NoSites description="Add a site on the Sites page, then configure it here." />;
+    }
 
     return (
         <>
-            <SitePicker sites={sites.map(({ id, name }) => ({ id, name }))} value={site.id} />
+            <SitePicker sites={sites.map(({ id, code, name }) => ({ id, code, name }))} value={site.id} />
             {/* keyed so every field resets to the new site's values */}
             <SiteSettingsForm key={site.id} site={site} />
         </>

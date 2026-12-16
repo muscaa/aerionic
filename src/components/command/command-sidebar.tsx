@@ -103,7 +103,8 @@ export function CommandSidebar({ viewer, activePropertyId, liveCount }: CommandS
             </SidebarHeader>
 
             <SidebarContent>
-                {viewer.role === "owner" && (
+                {/* nothing to switch between until the owner has a site */}
+                {viewer.role === "owner" && viewer.user.properties.length > 0 && (
                     <SidebarGroup>
                         <SidebarGroupContent>
                             <PropertySwitcher

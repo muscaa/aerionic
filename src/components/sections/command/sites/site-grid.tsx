@@ -29,10 +29,12 @@ export interface SiteGridProps {
     sites: readonly Property[];
     /** Ids of sites with an incident open right now. */
     liveSiteIds: readonly string[];
+    /** beside the search, e.g. the admin's "Add site" */
+    actions?: React.ReactNode;
 }
 
 /** Every site as a card, searchable and filterable by status. */
-export function SiteGrid({ sites, liveSiteIds }: SiteGridProps) {
+export function SiteGrid({ sites, liveSiteIds, actions }: SiteGridProps) {
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState<Filter>("all");
     const live = new Set(liveSiteIds);
@@ -41,7 +43,7 @@ export function SiteGrid({ sites, liveSiteIds }: SiteGridProps) {
     const visible = sites.filter((site) => {
         if (filter === "live" && !live.has(site.id)) return false;
         if (filter !== "all" && filter !== "live" && site.status !== filter) return false;
-        return !q || [site.name, site.id, site.region, site.kind, site.ownerCompany].join(" ").toLowerCase().includes(q);
+        return !q || [site.name, site.code, site.region, site.kind, site.company, ...site.owners.map((o) => o.email)].join(" ").toLowerCase().includes(q);
     });
 
     return (
@@ -54,7 +56,7 @@ export function SiteGrid({ sites, liveSiteIds }: SiteGridProps) {
                     <InputGroupInput
                         type="search"
                         aria-label="Search sites"
-                        placeholder="Search by site, ID or owner"
+                        placeholder="Search by site, reference or owner"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                     />
@@ -75,6 +77,7 @@ export function SiteGrid({ sites, liveSiteIds }: SiteGridProps) {
                         </ToggleGroupItem>
                     ))}
                 </ToggleGroup>
+                {actions && <div className="ml-auto">{actions}</div>}
             </div>
 
             {visible.length ? (
@@ -84,7 +87,7 @@ export function SiteGrid({ sites, liveSiteIds }: SiteGridProps) {
                         return (
                             <Link
                                 key={site.id}
-                                to={`/command/sites/${site.id}`}
+                                to={`/command/sites/${site.code}`}
                                 data-size="sm"
                                 className={cn(cardVariants({ variant: "interactive" }), "gap-0 py-0")}
                             >
@@ -94,7 +97,7 @@ export function SiteGrid({ sites, liveSiteIds }: SiteGridProps) {
                                     </Shot>
                                     <div className="absolute inset-x-4 top-4 z-30 flex items-start justify-between gap-3">
                                         <TextSpan size="label" font="mono2" className="bg-background/80 px-2 py-1 text-foreground">
-                                            {site.id}
+                                            {site.code}
                                         </TextSpan>
                                         <SiteStatusBadge status={site.status} live={live.has(site.id)} className="bg-background/80" />
                                     </div>
@@ -103,12 +106,12 @@ export function SiteGrid({ sites, liveSiteIds }: SiteGridProps) {
                                     <div className="grid gap-1">
                                         <span className="font-heading text-h4 text-foreground">{site.name}</span>
                                         <TextSpan variant="muted" size="sm">
-                                            {site.kind} · {site.region}
+                                            {[site.kind, site.region].filter(Boolean).join(" · ")}
                                         </TextSpan>
                                     </div>
                                     <TextSpan variant="muted-soft" size="label" font="mono1" className="flex items-center gap-2">
                                         <CctvIcon className="size-3.5" />
-                                        {online} / {site.cameras.length} cameras online · {site.ownerCompany}
+                                        {online} / {site.cameras.length} cameras online{site.company ? ` · ${site.company}` : ""}
                                     </TextSpan>
                                 </div>
                             </Link>

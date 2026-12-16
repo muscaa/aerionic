@@ -14,14 +14,14 @@ import {
 } from "@/components/ui/select";
 
 export interface SitePickerProps {
-    sites: readonly Pick<Property, "id" | "name">[];
+    sites: readonly Pick<Property, "id" | "code" | "name">[];
     value: string;
 }
 
 /** Which site's settings are open; kept in `?site=` so it can be linked to. */
 export function SitePicker({ sites, value }: SitePickerProps) {
     const router = useRouter();
-    const items = sites.map((s) => ({ value: s.id, label: `${s.name} · ${s.id}` }));
+    const items = sites.map((s) => ({ value: s.id, label: `${s.name} · ${s.code}` }));
 
     return (
         <Field className="max-w-md">

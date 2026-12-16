@@ -31,6 +31,8 @@ export const ZONES = [
     "Car park",
     "Rear compound",
     "Office entrance",
+    /** a site without cameras yet: what's reported is for all of it */
+    "Whole site",
 ] as const;
 
 export const PROPERTY_KINDS = [
@@ -83,27 +85,54 @@ export interface Camera {
     model: string;
 }
 
-export interface Property {
+/** Someone who sees a site in the owner portal. */
+export interface SiteOwner {
     id: string;
     name: string;
+    email: string;
+}
+
+/**
+ * A site, as the portal shows it. Built from the `site` table by `@server/command/sites`; fields with no table yet
+ * (cameras, recording, connection) are filled in there.
+ */
+export interface Property {
+    /** the database id, used in links */
+    id: string;
+    /** the short reference shown to people, e.g. S-1001 */
+    code: string;
+    name: string;
     kind: PropertyKind;
+    /** the full address, postcode included, for display */
     address: string;
+    region: string | null;
+    status: SiteStatus;
+    /** the company that owns the property, as it appears on reports */
+    company: string | null;
+    owners: SiteOwner[];
     /** Drives the generated site plan, so a property always draws the same. */
     seed: number;
     road: string;
     cameras: Camera[];
-    retentionDays: number;
+    /** null until set when the site is commissioned */
+    retentionDays: number | null;
     customerSince: string;
-    /** The company that owns the property, i.e. which owner account sees it. */
-    ownerCompany: string;
-    region: string;
-    status: SiteStatus;
     /** Who watches the site, e.g. "24/7 remote monitoring". */
-    supervision: string;
+    supervision: string | null;
     /** Who flies the drone when one is requested. */
-    aerialPartner: string;
+    aerialPartner: string | null;
     recording: string;
     connection: string;
+}
+
+/** What the site form edits: the columns as they're stored. */
+export interface SiteFormValues {
+    name: string;
+    kind: PropertyKind;
+    company: string;
+    address: string;
+    postcode: string;
+    region: string;
 }
 
 export type IncidentEventKind =
@@ -232,6 +261,7 @@ export interface WorkspaceStats {
 export interface Owner {
     name: string;
     email: string;
+    /** from their sites; empty until they have one with a company set */
     company: string;
     properties: Property[];
     notifications: NotificationPreferences;

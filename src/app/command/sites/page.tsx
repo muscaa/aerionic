@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { PlusIcon } from "lucide-react";
 
 import { getLiveIncidents, getViewerFor, propertiesFor } from "@server/command";
+import { can } from "@shared/auth";
 import { pageMetadata } from "@shared/seo";
-import { SiteGrid } from "@/components/sections/command/sites";
+import { Button } from "@/components/ui/button";
+import { NoSites } from "@/components/sections/command/shared";
+import { SiteFormDialog, SiteGrid } from "@/components/sections/command/sites";
 
 export const metadata: Metadata = pageMetadata({
     title: "Sites",
@@ -12,7 +16,30 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function Page() {
     const viewer = await getViewerFor({ property: ["update"] });
+    const [sites, live] = await Promise.all([propertiesFor(viewer), getLiveIncidents(viewer)]);
 
-    const live = await getLiveIncidents(viewer);
-    return <SiteGrid sites={propertiesFor(viewer)} liveSiteIds={live.map((i) => i.propertyId)} />;
+    const addSite = can(viewer, { property: ["create"] }) && (
+        <SiteFormDialog
+            mode="create"
+            trigger={(
+                <Button size="sm">
+                    <PlusIcon data-icon="inline-start" />
+                    Add site
+                </Button>
+            )}
+        />
+    );
+
+    if (!sites.length) {
+        return (
+            <NoSites
+                description={addSite
+                    ? "Add the first site. Its owners get access to the owner portal."
+                    : "Sites appear here once an admin adds them."}
+                action={addSite}
+            />
+        );
+    }
+
+    return <SiteGrid sites={sites} liveSiteIds={live.map((i) => i.propertyId)} actions={addSite} />;
 }

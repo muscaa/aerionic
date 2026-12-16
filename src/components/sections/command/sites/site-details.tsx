@@ -14,12 +14,12 @@ export function SiteDetails({ site, live }: { site: Property; live: boolean }) {
                 <DescriptionList
                     items={[
                         { term: "Status", detail: <SiteStatusBadge status={site.status} live={live} className="ml-auto" /> },
-                        { term: "Owner", detail: site.ownerCompany },
-                        { term: "Supervision", detail: site.supervision },
-                        { term: "Aerial response", detail: site.aerialPartner },
+                        { term: "Owner company", detail: site.company ?? "Not set" },
+                        { term: "Supervision", detail: site.supervision ?? "Not set" },
+                        { term: "Aerial response", detail: site.aerialPartner ?? "Not set" },
                         { term: "Recording", detail: site.recording },
                         { term: "Connection", detail: site.connection },
-                        { term: "Footage kept", detail: `${site.retentionDays} days` },
+                        { term: "Footage kept", detail: site.retentionDays ? `${site.retentionDays} days` : "Not set" },
                     ]}
                 />
             </CardContent>

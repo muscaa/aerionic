@@ -43,7 +43,7 @@ export default async function Page({ params }: Props) {
     // still open: the response workspace, read-only for owners
     const live = await getLiveIncident(viewer, ref);
     if (live) {
-        const site = getSite(viewer, live.propertyId);
+        const site = await getSite(viewer, live.propertyId);
         if (!site) notFound();
         return <LiveIncidentView incident={live} site={site} now={await getServerTime()} readOnly={!can(viewer, { incident: ["respond"] })} />;
     }

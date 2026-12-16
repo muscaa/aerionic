@@ -50,7 +50,10 @@ export function ReportIncidentDialog({ sites, siteId, test = false, trigger }: R
     const cameras = sites.find((s) => s.id === site)?.cameras ?? [];
 
     const siteItems = sites.map((s) => ({ value: s.id, label: s.name }));
-    const cameraItems = cameras.map((c) => ({ value: c.id, label: `${c.id} · ${c.zone}` }));
+    // a site without cameras yet: the incident covers all of it
+    const cameraItems = cameras.length
+        ? cameras.map((c) => ({ value: c.id, label: `${c.id} · ${c.zone}` }))
+        : [{ value: "—", label: "Whole site (no cameras yet)" }];
     const typeItems = INCIDENT_TYPES.map((t) => ({ value: t, label: t }));
 
     return (

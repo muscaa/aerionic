@@ -91,8 +91,8 @@ export function SiteSettingsForm({ site }: { site: Property }) {
                         <FieldGroup className="gap-5">
                             <TextField id="settings-name" name="name" label="Site name" defaultValue={site.name} required errors={errors?.name?.errors} />
                             <FieldRow>
-                                <TextField id="settings-id" label="Site ID" defaultValue={site.id} readOnly />
-                                <TextField id="settings-region" label="Region" defaultValue={site.region} readOnly />
+                                <TextField id="settings-id" label="Site ID" value={site.code} readOnly disabled />
+                                <TextField id="settings-region" label="Region" value={site.region ?? "Not set"} readOnly disabled />
                             </FieldRow>
                         </FieldGroup>
                     </CardContent>
@@ -168,7 +168,7 @@ export function SiteSettingsForm({ site }: { site: Property }) {
                             items={[
                                 { term: "Connection", detail: site.connection },
                                 { term: "Recording", detail: site.recording },
-                                { term: "Aerial response", detail: site.aerialPartner },
+                                { term: "Aerial response", detail: site.aerialPartner ?? "Not set" },
                                 { term: "Cameras", detail: String(site.cameras.length) },
                             ]}
                         />

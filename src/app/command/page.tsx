@@ -14,6 +14,7 @@ import {
 import type { Owner, Viewer } from "@type/command";
 import { Button } from "@/components/ui/button";
 import {
+    NoSites,
     ReportIncidentDialog,
     reportSites,
     StatGrid,
@@ -31,6 +32,9 @@ import {
 
 async function OwnerOverview({ viewer, owner }: { viewer: Viewer; owner: Owner }) {
     const property = await getSelectedProperty(owner);
+    if (!property) {
+        return <NoSites description="Your sites appear here once Aerionic has set them up." />;
+    }
     const [incidents, live, now] = await Promise.all([
         getIncidents(property),
         getLiveIncidents(viewer),
@@ -59,7 +63,7 @@ async function OwnerOverview({ viewer, owner }: { viewer: Viewer; owner: Owner }
 }
 
 async function OperatorOverview({ viewer }: { viewer: Exclude<Viewer, { role: "owner" }> }) {
-    const sites = propertiesFor(viewer);
+    const sites = await propertiesFor(viewer);
     const [live, incidents, now] = await Promise.all([
         getLiveIncidents(viewer),
         getIncidentsFor(sites),

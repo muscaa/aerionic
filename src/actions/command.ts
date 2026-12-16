@@ -105,7 +105,7 @@ export async function reportIncident(_: unknown, formData: FormData) {
     }
 
     const { site: siteId, camera, type, description, test } = result.data;
-    const site = getSite(viewer, siteId);
+    const site = await getSite(viewer, siteId);
     if (!site) return { properties: { site: { errors: ["Choose a site."] } } };
 
     const incident = live.openIncident({

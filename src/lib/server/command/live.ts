@@ -10,11 +10,10 @@ import {
     type Property,
     type ResponseRequest,
 } from "@type/command";
-import { DEMO_OPERATOR, DEMO_SITES } from "./demo";
 
 /**
- * Demo store for incidents being handled right now, and the ones resolved
- * this session. It lives in server memory, so it is shared by every visitor
+ * Store for incidents being handled right now, and the ones resolved this
+ * session, until incidents get a table. It lives in server memory, so it is shared by every visitor
  * and resets when the server restarts — swap it for a database later.
  *
  * Flight operations aren't real either: a drone request is acknowledged
@@ -38,26 +37,9 @@ const g = globalThis as typeof globalThis & { __aerionicCommand?: Store };
 /** One store per server process; `globalThis` keeps it across dev hot reloads. */
 function store(): Store {
     if (!g.__aerionicCommand) {
-        g.__aerionicCommand = { live: new Map(), resolved: [], seq: 42 };
-        seedDemoIncident(g.__aerionicCommand);
+        g.__aerionicCommand = { live: new Map(), resolved: [], seq: 1 };
     }
     return g.__aerionicCommand;
-}
-
-/** So the console never starts empty: a person at Ardley's main gate, 42 seconds ago. */
-function seedDemoIncident(s: Store) {
-    const site = DEMO_SITES[0];
-    const camera = site.cameras[0];
-    const incident = create(s, {
-        site,
-        cameraId: camera.id,
-        type: "Perimeter breach",
-        description: "Person detected at the gate line by camera analytics.",
-        reportedBy: "Camera analytics",
-        test: false,
-        at: Date.now() - 42_000,
-    });
-    s.live.set(incident.id, incident);
 }
 
 interface OpenOptions {
@@ -71,7 +53,8 @@ interface OpenOptions {
 }
 
 function create(s: Store, { site, cameraId, type, description, reportedBy, test, at = Date.now() }: OpenOptions): LiveIncident {
-    const camera = site.cameras.find((c) => c.id === cameraId) ?? site.cameras[0];
+    // a site without cameras yet: the incident is for the whole site
+    const camera = site.cameras.find((c) => c.id === cameraId) ?? site.cameras[0] ?? { id: "—", zone: "Whole site" };
     const id = `INC-${String(s.seq++).padStart(4, "0")}`;
 
     return {
@@ -86,12 +69,12 @@ function create(s: Store, { site, cameraId, type, description, reportedBy, test,
         test,
         description,
         reportedBy,
-        assignedTo: DEMO_OPERATOR.name,
+        assignedTo: reportedBy,
         classification: null,
         classifiedAt: null,
         drone: {
             stage: "idle",
-            unit: site.aerialPartner === "Not configured" ? "No drone configured" : "DJI Dock 3",
+            unit: site.aerialPartner ? "DJI Dock 3" : "No drone configured",
             battery: 82,
             requestedAt: null,
             acknowledgedAt: null,

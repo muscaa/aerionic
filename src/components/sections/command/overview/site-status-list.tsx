@@ -50,12 +50,12 @@ export function SiteStatusList({ sites, liveSiteIds }: SiteStatusListProps) {
                                 variant="list"
                                 size="sm"
                                 className="first:pt-0 last:pb-0"
-                                render={<Link to={`/command/sites/${site.id}`} />}
+                                render={<Link to={`/command/sites/${site.code}`} />}
                             >
                                 <ItemContent>
                                     <ItemTitle>{site.name}</ItemTitle>
                                     <ItemDescription>
-                                        {online} / {site.cameras.length} cameras online · {site.supervision}
+                                        {online} / {site.cameras.length} cameras online · {site.supervision ?? "Supervision not set"}
                                     </ItemDescription>
                                 </ItemContent>
                                 <ItemActions>

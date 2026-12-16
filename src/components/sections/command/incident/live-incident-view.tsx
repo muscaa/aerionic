@@ -45,7 +45,7 @@ export function LiveIncidentView({ incident, site, now, readOnly }: LiveIncident
                                 variant="outline"
                                 size="sm"
                                 render={(
-                                    <Link to={`/command/sites/${site.id}`}>
+                                    <Link to={`/command/sites/${site.code}`}>
                                         <ExternalLinkIcon data-icon="inline-start" />
                                         View site
                                     </Link>
@@ -61,7 +61,7 @@ export function LiveIncidentView({ incident, site, now, readOnly }: LiveIncident
                     <LiveFeeds incident={incident} />
                     <IncidentTimelineCard events={incident.events} />
                 </div>
-                <ResponsePanel incident={incident} aerialPartner={site.aerialPartner} readOnly={readOnly} />
+                <ResponsePanel incident={incident} aerialPartner={site.aerialPartner ?? "Not set"} readOnly={readOnly} />
             </div>
 
             <LiveRefresh active={waiting} />
