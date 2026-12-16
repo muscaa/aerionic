@@ -65,6 +65,8 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 export interface ResponsePanelProps {
     incident: LiveIncident;
     aerialPartner: string;
+    /** where requests go, from the site's settings: "Test recipient" or the flight operations contact */
+    requestsTo: string;
     /** Owners follow along; only operators can act. */
     readOnly?: boolean;
 }
@@ -74,7 +76,7 @@ export interface ResponsePanelProps {
  * order they'd do it: review the event, get the drone up, deter, escalate on
  * the ground, resolve.
  */
-export function ResponsePanel({ incident, aerialPartner, readOnly }: ResponsePanelProps) {
+export function ResponsePanel({ incident, aerialPartner, requestsTo, readOnly }: ResponsePanelProps) {
     const [isPending, startTransition] = useTransition();
     const { drone } = incident;
     const airborne = drone.stage === "airborne";
@@ -136,6 +138,7 @@ export function ResponsePanel({ incident, aerialPartner, readOnly }: ResponsePan
                         items={[
                             { term: "Destination", detail: `${incident.zone} inspection` },
                             { term: "Flown by", detail: aerialPartner },
+                            { term: "Requests go to", detail: requestsTo },
                         ]}
                     />
                     {!readOnly && drone.stage === "idle" ? (

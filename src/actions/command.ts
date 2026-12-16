@@ -172,28 +172,3 @@ export async function resolveIncident(_: unknown, formData: FormData) {
     refresh();
     if (record) redirect(`/command/incidents/${record.id}`);
 }
-
-/* ----- settings (operators and admins) ----- */
-
-const settingsSchema = zfd.formData({
-    site: zfd.text(z.string()),
-    name: zfd.text(z.string("Give the site a name.")),
-    coverage: zfd.text(z.string()),
-    preEvent: zfd.numeric(z.number().min(0).max(120)),
-    postEvent: zfd.numeric(z.number().min(0).max(120)),
-    mode: zfd.text(z.enum(["test", "live"])),
-    contact: zfd.text(z.email("Enter a valid email.")),
-    delivery: zfd.text(z.string()),
-});
-
-/** Validates a site's settings. Not persisted yet. */
-export async function saveSiteSettings(_: unknown, formData: FormData) {
-    const result = settingsSchema.safeParse(formData);
-    if (!result.success) {
-        return { saved: false, properties: z.treeifyError(result.error).properties };
-    }
-    if (!(await actorFor({ property: ["update"] }))) return { saved: false };
-
-    // TODO: persist the site's settings once a backend exists.
-    return { saved: true };
-}

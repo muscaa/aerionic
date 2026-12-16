@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DescriptionList } from "@/components/sections/shared";
 import { SiteStatusBadge } from "../shared";
 
-/** How a site is watched and connected: who supervises, who flies, what records. */
+/** How a site is watched and connected: who supervises, who flies, what records, where requests go. */
 export function SiteDetails({ site, live }: { site: Property; live: boolean }) {
     return (
         <Card size="sm">
@@ -20,6 +20,12 @@ export function SiteDetails({ site, live }: { site: Property; live: boolean }) {
                         { term: "Recording", detail: site.recording },
                         { term: "Connection", detail: site.connection },
                         { term: "Footage kept", detail: site.retentionDays ? `${site.retentionDays} days` : "Not set" },
+                        {
+                            term: "Response requests",
+                            detail: site.settings.responseMode === "test"
+                                ? "Test mode"
+                                : `Live · ${site.settings.flightOpsContact ?? "no contact set"}`,
+                        },
                     ]}
                 />
             </CardContent>

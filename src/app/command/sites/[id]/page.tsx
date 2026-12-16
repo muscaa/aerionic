@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PencilIcon, PlusIcon, SirenIcon } from "lucide-react";
+import { PencilIcon, PlusIcon, Settings2Icon, SirenIcon } from "lucide-react";
 
 import { getIncidents, getLiveIncidents, getServerTime, getSiteByCode, getViewerFor } from "@server/command";
 import { getSiteFormValues } from "@server/command/sites";
@@ -15,6 +15,8 @@ import {
 import { PropertyCameras, PropertyOverview, RecentIncidents } from "@/components/sections/command/overview";
 import { DeleteSiteDialog, SiteDetails, SiteFormDialog, SiteOwners } from "@/components/sections/command/sites";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/components/link";
 
 type Props = PageProps<"/command/sites/[id]">;
 
@@ -52,6 +54,14 @@ export default async function Page({ params }: Props) {
                 description={`${site.kind} · ${site.address}`}
                 actions={(
                     <>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            render={<Link to="/command/settings" searchParams={[["site", site.id]]} />}
+                        >
+                            <Settings2Icon data-icon="inline-start" />
+                            Settings
+                        </Button>
                         {formValues && (
                             <SiteFormDialog
                                 mode="edit"

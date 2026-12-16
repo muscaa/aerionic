@@ -9,11 +9,14 @@ import { site, siteOwner, user } from "@server/db/schema";
 import { hash } from "@shared/random";
 import {
     PROPERTY_KINDS,
+    RECORDING_COVERAGE,
+    REQUEST_DELIVERY,
+    RESPONSE_MODES,
     SITE_STATUSES,
     type Property,
-    type PropertyKind,
     type SiteFormValues,
     type SiteOwner,
+    type SiteSettings,
     type SiteStatus,
 } from "@type/command";
 
@@ -24,13 +27,13 @@ export function siteCode(number: number) {
     return `S-${number}`;
 }
 
-function asKind(value: string): PropertyKind {
-    return (PROPERTY_KINDS as readonly string[]).includes(value) ? (value as PropertyKind) : PROPERTY_KINDS[0];
+/** A stored value as one of `options`, or `fallback` if it isn't one (a value retired since it was written). */
+function oneOf<const T extends readonly string[]>(options: T, value: string, fallback: T[number]): T[number] {
+    return options.includes(value) ? value : fallback;
 }
 
-function asStatus(value: string): SiteStatus {
-    return (SITE_STATUSES as readonly string[]).includes(value) ? (value as SiteStatus) : "paused";
-}
+const asKind = (value: string) => oneOf(PROPERTY_KINDS, value, PROPERTY_KINDS[0]);
+const asStatus = (value: string) => oneOf(SITE_STATUSES, value, "paused");
 
 function toProperty(row: SiteRow, owners: SiteOwner[]): Property {
     return {
@@ -49,10 +52,19 @@ function toProperty(row: SiteRow, owners: SiteOwner[]): Property {
         cameras: [],
         retentionDays: row.retentionDays,
         customerSince: String(row.createdAt.getFullYear()),
+        updatedAt: row.updatedAt.getTime(),
         supervision: row.supervision,
         aerialPartner: row.aerialPartner,
         recording: "No cameras connected",
         connection: "Not connected",
+        settings: {
+            coverage: oneOf(RECORDING_COVERAGE, row.coverage, "incident"),
+            preEventSeconds: row.preEventSeconds,
+            postEventSeconds: row.postEventSeconds,
+            responseMode: oneOf(RESPONSE_MODES, row.responseMode, "test"),
+            flightOpsContact: row.flightOpsContact,
+            delivery: oneOf(REQUEST_DELIVERY, row.delivery, "email-link"),
+        },
     };
 }
 
@@ -142,6 +154,34 @@ export async function insertSite(values: SiteFormValues, ownerIds: string[], cre
 
 export async function updateSite(id: string, values: SiteFormValues) {
     const updated = await db.update(site).set(columns(values)).where(eq(site.id, id)).returning({ id: site.id });
+    return updated.length > 0;
+}
+
+/** What the site settings page saves. Supervision and aerial partner are free text, empty meaning not set. */
+export interface SiteOperations extends SiteSettings {
+    supervision: string;
+    aerialPartner: string;
+    retentionDays: number | null;
+}
+
+/** Saves a site's settings, and its status when one is given (only admins change it; callers check). */
+export async function updateSiteSettings(id: string, values: SiteOperations, status?: SiteStatus) {
+    const updated = await db
+        .update(site)
+        .set({
+            supervision: values.supervision || null,
+            aerialPartner: values.aerialPartner || null,
+            retentionDays: values.retentionDays,
+            coverage: values.coverage,
+            preEventSeconds: values.preEventSeconds,
+            postEventSeconds: values.postEventSeconds,
+            responseMode: values.responseMode,
+            flightOpsContact: values.flightOpsContact || null,
+            delivery: values.delivery,
+            ...(status && { status }),
+        })
+        .where(eq(site.id, id))
+        .returning({ id: site.id });
     return updated.length > 0;
 }
 

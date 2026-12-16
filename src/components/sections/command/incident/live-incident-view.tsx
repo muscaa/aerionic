@@ -1,6 +1,6 @@
 import { ClockIcon, ExternalLinkIcon } from "lucide-react";
 
-import type { LiveIncident, Property } from "@type/command";
+import type { LiveIncident, Property, SiteSettings } from "@type/command";
 import { Link } from "@/components/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,12 @@ import { IncidentTimelineCard } from "./incident-detail";
 import { LiveFeeds } from "./live-feeds";
 import { LiveRefresh } from "./live-refresh";
 import { ResponsePanel } from "./response-panel";
+
+/** Where the site's response requests go, by its settings. */
+function requestsTo(settings: SiteSettings) {
+    if (settings.responseMode === "test") return "Test recipient (test mode)";
+    return settings.flightOpsContact ?? "No contact set";
+}
 
 export interface LiveIncidentViewProps {
     incident: LiveIncident;
@@ -61,7 +67,12 @@ export function LiveIncidentView({ incident, site, now, readOnly }: LiveIncident
                     <LiveFeeds incident={incident} />
                     <IncidentTimelineCard events={incident.events} />
                 </div>
-                <ResponsePanel incident={incident} aerialPartner={site.aerialPartner ?? "Not set"} readOnly={readOnly} />
+                <ResponsePanel
+                    incident={incident}
+                    aerialPartner={site.aerialPartner ?? "Not set"}
+                    requestsTo={requestsTo(site.settings)}
+                    readOnly={readOnly}
+                />
             </div>
 
             <LiveRefresh active={waiting} />

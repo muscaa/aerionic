@@ -26,6 +26,14 @@ export const site = pgTable("site", {
     aerialPartner: text("aerial_partner"),
     /** how long footage is kept */
     retentionDays: integer("retention_days"),
+    // evidence and response settings, edited on the site settings page; values from `@type/command`
+    coverage: text("coverage").notNull().default("incident"),
+    preEventSeconds: integer("pre_event_seconds").notNull().default(10),
+    postEventSeconds: integer("post_event_seconds").notNull().default(10),
+    /** test sends requests to the test contact only; live to the flight operations partner */
+    responseMode: text("response_mode").notNull().default("test"),
+    flightOpsContact: text("flight_ops_contact"),
+    delivery: text("delivery").notNull().default("email-link"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     ...timestamps(),
 });

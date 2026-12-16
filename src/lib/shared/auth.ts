@@ -12,8 +12,8 @@ import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
 export const statements = {
     // `user` and `session`: the admin plugin's own, managing accounts
     ...defaultStatements,
-    /** sites: their cameras, settings and status */
-    property: ["create", "read", "update", "delete"],
+    /** sites: their cameras and settings; `commission` changes a site's status (monitoring, paused…) */
+    property: ["create", "read", "update", "delete", "commission"],
     /** alarms: opening one, responding (drone, deterrence, dispatch, police) and resolving it */
     incident: ["create", "read", "respond", "resolve", "delete"],
     /** footage, stills and evidence packs */

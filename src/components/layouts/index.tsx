@@ -55,7 +55,8 @@ export function CommandSidebarLayout({ viewer, activePropertyId, liveCount, side
                     {children}
                 </div>
             </SidebarInset>
-            <Toaster position="bottom-right" />
+            {/* top right, under the header: bottom right would cover sticky save bars */}
+            <Toaster position="top-right" offset={{ top: 72 }} mobileOffset={{ top: 64 }} />
         </SidebarProvider>
     );
 }

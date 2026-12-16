@@ -5,12 +5,19 @@ import { z } from "zod";
 import { zfd } from "zod-form-data";
 
 import { requireSession } from "@server/auth/session";
-import { getViewer } from "@server/command";
+import { getSite, getViewer } from "@server/command";
 import { inviteOwners, resolveOwners } from "@server/command/owners";
 import * as sites from "@server/command/sites";
 import { can, type Permissions } from "@shared/auth";
 import { redirect } from "@shared/routing";
-import { PROPERTY_KINDS, type SiteFormValues } from "@type/command";
+import {
+    PROPERTY_KINDS,
+    RECORDING_COVERAGE,
+    REQUEST_DELIVERY,
+    RESPONSE_MODES,
+    SITE_STATUSES,
+    type SiteFormValues,
+} from "@type/command";
 
 /** Every portal page lists sites somewhere, so refresh the whole tree. */
 function refresh() {
@@ -158,4 +165,71 @@ export async function removeSiteOwner(siteId: unknown, userId: unknown) {
 
     await sites.removeSiteOwner(result.data.siteId, result.data.userId);
     refresh();
+}
+
+const seconds = zfd.numeric(z.number("Enter a number of seconds.").int().min(0, "0 to 120 seconds.").max(120, "0 to 120 seconds."));
+
+const settingsSchema = zfd
+    .formData({
+        site: zfd.text(z.string()),
+        // left out when the select is disabled: only admins change it
+        status: zfd.text(z.enum(SITE_STATUSES).optional()),
+        supervision: optional(120),
+        aerialPartner: optional(120),
+        retentionDays: zfd.numeric(z.number().int().min(1, "At least a day.").max(3650, "At most 10 years.").optional()),
+        coverage: zfd.text(z.enum(RECORDING_COVERAGE, "Choose what to record.")),
+        preEvent: seconds,
+        postEvent: seconds,
+        mode: zfd.text(z.enum(RESPONSE_MODES, "Choose a mode.")),
+        contact: zfd.text(z.email("Enter a valid email.").optional()),
+        delivery: zfd.text(z.enum(REQUEST_DELIVERY, "Choose how requests are delivered.")),
+    })
+    .refine((data) => data.mode !== "live" || data.contact, {
+        path: ["contact"],
+        message: "Live mode needs a flight operations contact.",
+    });
+
+export interface SiteSettingsState {
+    properties?: ReturnType<typeof z.treeifyError<z.infer<typeof settingsSchema>>>["properties"];
+    error?: string;
+    saved?: boolean;
+}
+
+/**
+ * Saves a site's settings, for operators and admins; its status only for admins, who commission and pause sites.
+ */
+export async function saveSiteSettings(_: unknown, formData: FormData): Promise<SiteSettingsState> {
+    const result = settingsSchema.safeParse(formData);
+    if (!result.success) {
+        return { properties: z.treeifyError(result.error).properties };
+    }
+    const viewer = await getViewer();
+    if (!can(viewer, { property: ["update"] })) {
+        return { error: "Your account can't change site settings." };
+    }
+
+    const { site: id, status, ...data } = result.data;
+    const current = await getSite(viewer, id);
+    if (!current) {
+        return { error: "This site doesn't exist any more." };
+    }
+    const statusChange = status && status !== current.status ? status : undefined;
+    if (statusChange && !can(viewer, { property: ["commission"] })) {
+        return { properties: { status: { errors: ["Only admins change a site's status."] } } };
+    }
+
+    await sites.updateSiteSettings(id, {
+        supervision: data.supervision,
+        aerialPartner: data.aerialPartner,
+        retentionDays: data.retentionDays ?? null,
+        coverage: data.coverage,
+        preEventSeconds: data.preEvent,
+        postEventSeconds: data.postEvent,
+        responseMode: data.mode,
+        flightOpsContact: data.contact ?? null,
+        delivery: data.delivery,
+    }, statusChange);
+
+    refresh();
+    return { saved: true };
 }

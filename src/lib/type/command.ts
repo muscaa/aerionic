@@ -57,6 +57,15 @@ export const CAMERA_STATES = ["Online", "Degraded", "Offline"] as const;
 /** A site's standing status. "Active incident" is never stored — it's derived from the live incidents. */
 export const SITE_STATUSES = ["monitoring", "attention", "paused"] as const;
 
+/** How much CCTV an incident's evidence pack keeps. */
+export const RECORDING_COVERAGE = ["incident", "clip", "continuous"] as const;
+
+/** Where a site's response requests (drone, deterrence, dispatch) go. */
+export const RESPONSE_MODES = ["test", "live"] as const;
+
+/** How response requests reach the flight operations contact. */
+export const REQUEST_DELIVERY = ["email-link", "email", "webhook"] as const;
+
 /** How an operator classifies the camera event under review. */
 export const CLASSIFICATIONS = ["Person", "Vehicle", "Unknown", "False alarm"] as const;
 
@@ -69,6 +78,9 @@ export const SITE_RESPONSE_REQUESTS = ["Site alarm", "Dispatch security", "Call 
 export type Outcome = (typeof OUTCOMES)[number];
 export type CameraState = (typeof CAMERA_STATES)[number];
 export type SiteStatus = (typeof SITE_STATUSES)[number];
+export type RecordingCoverage = (typeof RECORDING_COVERAGE)[number];
+export type ResponseMode = (typeof RESPONSE_MODES)[number];
+export type RequestDelivery = (typeof REQUEST_DELIVERY)[number];
 export type Classification = (typeof CLASSIFICATIONS)[number];
 export type DeterrenceRequest = (typeof DETERRENCE_REQUESTS)[number];
 export type SiteResponseRequest = (typeof SITE_RESPONSE_REQUESTS)[number];
@@ -117,12 +129,28 @@ export interface Property {
     /** null until set when the site is commissioned */
     retentionDays: number | null;
     customerSince: string;
+    /** when it was last changed, ms since the epoch; forms key on it to start over from saved values */
+    updatedAt: number;
     /** Who watches the site, e.g. "24/7 remote monitoring". */
     supervision: string | null;
     /** Who flies the drone when one is requested. */
     aerialPartner: string | null;
     recording: string;
     connection: string;
+    /** how it's run: evidence and response routing, set on the site settings page */
+    settings: SiteSettings;
+}
+
+/** A site's operating settings, edited on the site settings page. */
+export interface SiteSettings {
+    coverage: RecordingCoverage;
+    /** seconds of footage kept from before and after the event */
+    preEventSeconds: number;
+    postEventSeconds: number;
+    responseMode: ResponseMode;
+    /** who response requests go to; null until set, and required for live mode */
+    flightOpsContact: string | null;
+    delivery: RequestDelivery;
 }
 
 /** What the site form edits: the columns as they're stored. */
