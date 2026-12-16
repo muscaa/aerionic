@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldShell } from "@/components/sections/shared";
+import { triggerButton, type TriggerButton } from "./trigger-button";
 
 export type ReportSite = Pick<Property, "id" | "name"> & { cameras: Pick<Camera, "id" | "zone">[] };
 
@@ -36,7 +37,7 @@ export interface ReportIncidentDialogProps {
     /** Starts with "test incident" ticked. */
     test?: boolean;
     /** The button that opens the dialog. */
-    trigger: React.ReactElement;
+    trigger: TriggerButton;
 }
 
 /**
@@ -58,7 +59,7 @@ export function ReportIncidentDialog({ sites, siteId, test = false, trigger }: R
 
     return (
         <Dialog>
-            <DialogTrigger render={trigger} />
+            <DialogTrigger render={triggerButton(trigger)}>{trigger.label}</DialogTrigger>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>{test ? "Create test incident" : "Report an incident"}</DialogTitle>

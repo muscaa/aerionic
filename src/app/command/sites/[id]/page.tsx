@@ -6,7 +6,6 @@ import { getIncidents, getLiveIncidents, getServerTime, getSiteByCode, getViewer
 import { getSiteFormValues } from "@server/command/sites";
 import { can } from "@shared/auth";
 import { pageMetadata } from "@shared/seo";
-import { Button } from "@/components/ui/button";
 import {
     CommandPageHeader,
     LiveIncidentList,
@@ -57,34 +56,47 @@ export default async function Page({ params }: Props) {
                             <SiteFormDialog
                                 mode="edit"
                                 site={{ ...formValues, id: site.id }}
-                                trigger={(
-                                    <Button variant="outline" size="sm">
-                                        <PencilIcon data-icon="inline-start" />
-                                        Edit
-                                    </Button>
-                                )}
+                                trigger={{
+                                    variant: "outline",
+                                    size: "sm",
+                                    label: (
+                                        <>
+                                            <PencilIcon data-icon="inline-start" />
+                                            Edit
+                                        </>
+                                    ),
+                                }}
                             />
                         )}
                         <ReportIncidentDialog
                             sites={sites}
                             siteId={site.id}
                             test
-                            trigger={(
-                                <Button variant="outline" size="sm">
-                                    <PlusIcon data-icon="inline-start" />
-                                    Test incident
-                                </Button>
-                            )}
+                            trigger={{
+                                variant: "outline",
+                                size: "sm",
+                                label: (
+                                    <>
+                                        <PlusIcon data-icon="inline-start" />
+                                        Test incident
+                                    </>
+                                ),
+                            }}
                         />
                         <ReportIncidentDialog
                             sites={sites}
                             siteId={site.id}
-                            trigger={(
-                                <Button variant="outline" size="sm" className="border-color4-line text-destructive hover:bg-color4-background">
-                                    <SirenIcon data-icon="inline-start" />
-                                    Report incident
-                                </Button>
-                            )}
+                            trigger={{
+                                variant: "outline",
+                                size: "sm",
+                                className: "border-color4-line text-destructive hover:bg-color4-background",
+                                label: (
+                                    <>
+                                        <SirenIcon data-icon="inline-start" />
+                                        Report incident
+                                    </>
+                                ),
+                            }}
                         />
                         {admin && <DeleteSiteDialog siteId={site.id} name={site.name} />}
                     </>

@@ -12,7 +12,6 @@ import {
     propertiesFor,
 } from "@server/command";
 import type { Owner, Viewer } from "@type/command";
-import { Button } from "@/components/ui/button";
 import {
     NoSites,
     ReportIncidentDialog,
@@ -90,12 +89,16 @@ async function OperatorOverview({ viewer }: { viewer: Exclude<Viewer, { role: "o
                         <ReportIncidentDialog
                             sites={reportSites(sites)}
                             test
-                            trigger={(
-                                <Button variant="outline" size="sm">
-                                    <PlusIcon data-icon="inline-start" />
-                                    Create test incident
-                                </Button>
-                            )}
+                            trigger={{
+                                variant: "outline",
+                                size: "sm",
+                                label: (
+                                    <>
+                                        <PlusIcon data-icon="inline-start" />
+                                        Create test incident
+                                    </>
+                                ),
+                            }}
                         />
                     )}
                 />

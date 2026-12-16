@@ -3,7 +3,6 @@ import { PlusIcon, SirenIcon } from "lucide-react";
 
 import { getLiveIncidents, getServerTime, getViewerFor, propertiesFor } from "@server/command";
 import { pageMetadata } from "@shared/seo";
-import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { LiveIncidentList, ReportIncidentDialog, reportSites } from "@/components/sections/command/shared";
@@ -30,21 +29,30 @@ export default async function Page() {
                     <ReportIncidentDialog
                         sites={sites}
                         test
-                        trigger={(
-                            <Button variant="outline" size="xs">
-                                <PlusIcon data-icon="inline-start" />
-                                Test incident
-                            </Button>
-                        )}
+                        trigger={{
+                            variant: "outline",
+                            size: "xs",
+                            label: (
+                                <>
+                                    <PlusIcon data-icon="inline-start" />
+                                    Test incident
+                                </>
+                            ),
+                        }}
                     />
                     <ReportIncidentDialog
                         sites={sites}
-                        trigger={(
-                            <Button variant="outline" size="xs" className="border-color4-line text-destructive hover:bg-color4-background">
-                                <SirenIcon data-icon="inline-start" />
-                                Report incident
-                            </Button>
-                        )}
+                        trigger={{
+                            variant: "outline",
+                            size: "xs",
+                            className: "border-color4-line text-destructive hover:bg-color4-background",
+                            label: (
+                                <>
+                                    <SirenIcon data-icon="inline-start" />
+                                    Report incident
+                                </>
+                            ),
+                        }}
                     />
                 </CardAction>
             </CardHeader>

@@ -4,7 +4,6 @@ import { PlusIcon } from "lucide-react";
 import { getLiveIncidents, getViewerFor, propertiesFor } from "@server/command";
 import { can } from "@shared/auth";
 import { pageMetadata } from "@shared/seo";
-import { Button } from "@/components/ui/button";
 import { NoSites } from "@/components/sections/command/shared";
 import { SiteFormDialog, SiteGrid } from "@/components/sections/command/sites";
 
@@ -21,12 +20,15 @@ export default async function Page() {
     const addSite = can(viewer, { property: ["create"] }) && (
         <SiteFormDialog
             mode="create"
-            trigger={(
-                <Button size="sm">
-                    <PlusIcon data-icon="inline-start" />
-                    Add site
-                </Button>
-            )}
+            trigger={{
+                size: "sm",
+                label: (
+                    <>
+                        <PlusIcon data-icon="inline-start" />
+                        Add site
+                    </>
+                ),
+            }}
         />
     );
 

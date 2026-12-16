@@ -25,12 +25,13 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldRow, FieldShell, TextField } from "@/components/sections/shared";
+import { triggerButton, type TriggerButton } from "../shared";
 
 const KIND_ITEMS = PROPERTY_KINDS.map((kind) => ({ value: kind, label: kind }));
 
 export type SiteFormDialogProps = {
     /** the button that opens it */
-    trigger: React.ReactElement;
+    trigger: TriggerButton;
 } & (
     | { mode: "create"; site?: undefined }
     | { mode: "edit"; site: SiteFormValues & { id: string } }
@@ -55,7 +56,7 @@ export function SiteFormDialog({ mode, site, trigger }: SiteFormDialogProps) {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger render={trigger} />
+            <DialogTrigger render={triggerButton(trigger)}>{trigger.label}</DialogTrigger>
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{mode === "create" ? "Add site" : "Edit site"}</DialogTitle>
