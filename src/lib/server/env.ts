@@ -20,6 +20,10 @@ const schema = z.object({
     CONTACT_INBOX_ADDRESS: orDefault(z.email().optional()),
     /** Turnstile's secret, which checks the captcha's tokens; set together with NEXT_PUBLIC_TURNSTILE_SITE_KEY */
     TURNSTILE_SECRET_KEY: orDefault(z.string().optional()),
+    /** MediaMTX's control API, which the app tells about cameras: "http://localhost:9997"; without it, no live view */
+    MEDIAMTX_API_URL: orDefault(z.url().transform((url) => url.replace(/\/+$/, "")).optional()),
+    /** where browsers reach MediaMTX's WebRTC player: "http://localhost:8889"; set with MEDIAMTX_API_URL */
+    MEDIAMTX_WEBRTC_URL: orDefault(z.url().transform((url) => url.replace(/\/+$/, "")).optional()),
 });
 
 /**

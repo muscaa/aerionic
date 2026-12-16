@@ -28,7 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FieldShell } from "@/components/sections/shared";
 import { triggerButton, type TriggerButton } from "./trigger-button";
 
-export type ReportSite = Pick<Property, "id" | "name"> & { cameras: Pick<Camera, "id" | "zone">[] };
+export type ReportSite = Pick<Property, "id" | "name"> & { cameras: Pick<Camera, "id" | "code" | "zone">[] };
 
 export interface ReportIncidentDialogProps {
     sites: readonly ReportSite[];
@@ -53,7 +53,7 @@ export function ReportIncidentDialog({ sites, siteId, test = false, trigger }: R
     const siteItems = sites.map((s) => ({ value: s.id, label: s.name }));
     // a site without cameras yet: the incident covers all of it
     const cameraItems = cameras.length
-        ? cameras.map((c) => ({ value: c.id, label: `${c.id} · ${c.zone}` }))
+        ? cameras.map((c) => ({ value: c.id, label: `${c.code} · ${c.zone}` }))
         : [{ value: "—", label: "Whole site (no cameras yet)" }];
     const typeItems = INCIDENT_TYPES.map((t) => ({ value: t, label: t }));
 

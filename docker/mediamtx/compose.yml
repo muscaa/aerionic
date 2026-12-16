@@ -1,0 +1,12 @@
+# Local live camera view: `docker compose -f docker/mediamtx/compose.yml up -d`, then in .env:
+#   MEDIAMTX_API_URL=http://localhost:9997
+#   MEDIAMTX_WEBRTC_URL=http://localhost:8889
+# Host networking, so it reaches cameras on the LAN and browsers reach its WebRTC (UDP) port without mapping.
+# Development only: see mediamtx.yml.
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    network_mode: host
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    restart: unless-stopped

@@ -22,18 +22,6 @@ export const INCIDENT_TYPES = [
     "Unauthorised access",
 ] as const;
 
-export const ZONES = [
-    "Main gate",
-    "Trailer park",
-    "North fence line",
-    "East yard",
-    "Loading bay",
-    "Car park",
-    "Rear compound",
-    "Office entrance",
-    /** a site without cameras yet: what's reported is for all of it */
-    "Whole site",
-] as const;
 
 export const PROPERTY_KINDS = [
     "Logistics & warehouse",
@@ -52,7 +40,8 @@ export const INCIDENT_PERIODS = [
     { value: "90", label: "Last 90 days", days: 90 },
 ] as const;
 
-export const CAMERA_STATES = ["Online", "Degraded", "Offline"] as const;
+/** "Unknown" while the streaming server can't be asked: not configured, or not answering. */
+export const CAMERA_STATES = ["Online", "Degraded", "Offline", "Unknown"] as const;
 
 /** A site's standing status. "Active incident" is never stored — it's derived from the live incidents. */
 export const SITE_STATUSES = ["monitoring", "attention", "paused"] as const;
@@ -87,14 +76,17 @@ export type SiteResponseRequest = (typeof SITE_RESPONSE_REQUESTS)[number];
 export type ResponseRequest = DeterrenceRequest | SiteResponseRequest;
 export type IncidentPeriod = (typeof INCIDENT_PERIODS)[number]["value"];
 export type IncidentType = (typeof INCIDENT_TYPES)[number];
-export type Zone = (typeof ZONES)[number];
 export type PropertyKind = (typeof PROPERTY_KINDS)[number];
 
 export interface Camera {
+    /** the database id; the streaming server knows the camera by it */
     id: string;
-    zone: Zone;
+    /** short label shown to people, numbered per site: CAM-1, CAM-2… */
+    code: string;
+    /** where it looks, e.g. "Main gate" */
+    zone: string;
     state: CameraState;
-    model: string;
+    model: string | null;
 }
 
 /** Someone who sees a site in the owner portal. */
@@ -195,8 +187,9 @@ export interface Incident {
     at: number;
     type: IncidentType;
     outcome: Outcome;
+    /** the camera's label, e.g. CAM-1, or "—" for the whole site */
     cameraId: string;
-    zone: Zone;
+    zone: string;
     /** Whether an aerial unit was deployed. */
     aerial: boolean;
     reviewSeconds: number;
@@ -218,8 +211,11 @@ export interface LiveIncident {
     propertyId: string;
     propertyName: string;
     address: string;
+    /** the camera's label, e.g. CAM-1, or "—" for the whole site */
     cameraId: string;
-    zone: Zone;
+    /** the camera's database id, for its live view; null for the whole site */
+    cameraRef: string | null;
+    zone: string;
     type: IncidentType;
     /** Epoch milliseconds. */
     openedAt: number;

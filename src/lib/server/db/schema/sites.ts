@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { index, integer, pgTable, primaryKey, text, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, primaryKey, text, unique, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { id, instant, timestamps } from "./columns";
 
@@ -54,9 +54,34 @@ export const siteOwner = pgTable(
 
 export const siteRelations = relations(site, ({ many }) => ({
     owners: many(siteOwner),
+    cameras: many(camera),
 }));
 
 export const siteOwnerRelations = relations(siteOwner, ({ one }) => ({
     site: one(site, { fields: [siteOwner.siteId], references: [site.id] }),
     user: one(user, { fields: [siteOwner.userId], references: [user.id] }),
+}));
+
+/**
+ * A CCTV camera at a site. Its stream address (RTSP) is pulled by the streaming server (`@server/streams`); it usually
+ * has the camera's password in it, so only operators and admins see it, on the site settings page.
+ */
+export const camera = pgTable(
+    "camera",
+    {
+        id: id(),
+        siteId: uuid("site_id").notNull().references(() => site.id, { onDelete: "cascade" }),
+        /** shown as CAM-1, numbered per site in the order cameras are added */
+        number: integer("number").notNull(),
+        /** where it looks, e.g. "Main gate" */
+        zone: text("zone").notNull(),
+        model: text("model"),
+        streamUrl: text("stream_url").notNull(),
+        ...timestamps(),
+    },
+    (table) => [unique("camera_site_id_number_unique").on(table.siteId, table.number)],
+);
+
+export const cameraRelations = relations(camera, ({ one }) => ({
+    site: one(site, { fields: [camera.siteId], references: [site.id] }),
 }));

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { createSite, updateSite } from "@/actions/sites";
 import { PROPERTY_KINDS, type SiteFormValues } from "@type/command";
+import { keepValues } from "@/hooks/keep-values";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -66,7 +67,7 @@ export function SiteFormDialog({ mode, site, trigger }: SiteFormDialogProps) {
                             : "Changes show for everyone straight away, owners included."}
                     </DialogDescription>
                 </DialogHeader>
-                <form action={action}>
+                <form onSubmit={keepValues(action)}>
                     {site && <input type="hidden" name="id" value={site.id} />}
                     <FieldGroup className="gap-5">
                         <FieldRow>

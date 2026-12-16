@@ -8,6 +8,7 @@ import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Shot } from "@/components/sections/shared";
 import { droneStageLabel } from "../shared";
+import { CameraPlayer } from "../cameras";
 import { CctvStill } from "./cctv-still";
 
 const STANDBY = {
@@ -17,7 +18,7 @@ const STANDBY = {
     airborne: "",
 } as const;
 
-/** The camera and the drone, one tab each, like the operator's video wall. */
+/** The camera and the drone, one tab each, like the operator's video wall. The drone's view is still a mock-up. */
 export function LiveFeeds({ incident }: { incident: LiveIncident }) {
     const { drone } = incident;
     const scene = {
@@ -50,9 +51,14 @@ export function LiveFeeds({ incident }: { incident: LiveIncident }) {
                             Recording
                         </CardAction>
                     </CardHeader>
-                    <Shot alt={`Live view from ${incident.cameraId} at the ${incident.zone}`} ratio="16/9" className="border-0 bg-background">
-                        <CctvStill {...scene} status="LIVE" className="absolute inset-0" />
-                    </Shot>
+                    {/* the camera's real stream when the incident came from one; a still for the whole site */}
+                    {incident.cameraRef ? (
+                        <CameraPlayer cameraId={incident.cameraRef} title={`Live view from ${incident.cameraId} at the ${incident.zone}`} />
+                    ) : (
+                        <Shot alt={`Live view from ${incident.cameraId} at the ${incident.zone}`} ratio="16/9" className="border-0 bg-background">
+                            <CctvStill {...scene} status="LIVE" className="absolute inset-0" />
+                        </Shot>
+                    )}
                 </Card>
             </TabsContent>
 

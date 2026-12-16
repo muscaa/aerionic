@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { getViewerFor, propertiesFor } from "@server/command";
+import { listCameraStreamUrls } from "@server/command/sites";
 import { can } from "@shared/auth";
 import { pageMetadata } from "@shared/seo";
 import { NoSites } from "@/components/sections/command/shared";
@@ -26,7 +27,13 @@ export default async function Page({ searchParams }: PageProps<"/command/setting
         <>
             <SitePicker sites={sites.map(({ id, code, name }) => ({ id, code, name }))} value={site.id} />
             {/* keyed so every field starts over from the site's saved values: another site, or this one saved */}
-            <SiteSettingsForm key={`${site.id}-${site.updatedAt}`} site={site} canCommission={can(viewer, { property: ["commission"] })} />
+            <SiteSettingsForm
+                key={`${site.id}-${site.updatedAt}`}
+                site={site}
+                canCommission={can(viewer, { property: ["commission"] })}
+                // the page is for operators and admins only (getViewerFor above), who edit the addresses
+                streamUrls={await listCameraStreamUrls(site.id)}
+            />
         </>
     );
 }

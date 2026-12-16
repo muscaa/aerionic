@@ -7,6 +7,7 @@ import { zfd } from "zod-form-data";
 import { requireSession } from "@server/auth/session";
 import { getSite, getViewer } from "@server/command";
 import { inviteOwners, resolveOwners } from "@server/command/owners";
+import { unpublishCamera } from "@server/streams";
 import * as sites from "@server/command/sites";
 import { can, type Permissions } from "@shared/auth";
 import { redirect } from "@shared/routing";
@@ -116,6 +117,9 @@ export async function deleteSite(id: unknown) {
     const result = z.string().refine(sites.isSiteId).safeParse(id);
     if (!result.success || !(await adminFor({ property: ["delete"] }))) return;
 
+    // the streaming server stops pulling the site's cameras before they go with it
+    const cameras = await sites.listCameraRows(result.data);
+    await Promise.all(cameras.map((camera) => unpublishCamera(camera.id)));
     await sites.deleteSite(result.data);
     refresh();
     redirect("/command/sites");

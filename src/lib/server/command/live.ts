@@ -54,7 +54,8 @@ interface OpenOptions {
 
 function create(s: Store, { site, cameraId, type, description, reportedBy, test, at = Date.now() }: OpenOptions): LiveIncident {
     // a site without cameras yet: the incident is for the whole site
-    const camera = site.cameras.find((c) => c.id === cameraId) ?? site.cameras[0] ?? { id: "—", zone: "Whole site" };
+    const camera = site.cameras.find((c) => c.id === cameraId) ?? site.cameras[0];
+    const where = camera ? { cameraId: camera.code, cameraRef: camera.id, zone: camera.zone } : { cameraId: "—", cameraRef: null, zone: "Whole site" };
     const id = `INC-${String(s.seq++).padStart(4, "0")}`;
 
     return {
@@ -62,8 +63,7 @@ function create(s: Store, { site, cameraId, type, description, reportedBy, test,
         propertyId: site.id,
         propertyName: site.name,
         address: site.address,
-        cameraId: camera.id,
-        zone: camera.zone,
+        ...where,
         type,
         openedAt: at,
         test,
@@ -85,8 +85,8 @@ function create(s: Store, { site, cameraId, type, description, reportedBy, test,
             {
                 kind: "alert",
                 at,
-                title: `${test ? "Test incident raised" : type} on ${camera.id}`,
-                detail: `${camera.zone} · ${reportedBy}`,
+                title: `${test ? "Test incident raised" : type} on ${where.cameraId === "—" ? "the whole site" : where.cameraId}`,
+                detail: `${where.zone} · ${reportedBy}`,
             },
             { kind: "note", at, title: "Description", detail: description },
         ],

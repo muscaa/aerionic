@@ -49,7 +49,8 @@ const CAMERA_TONES = {
     Online: "success",
     Degraded: "warning",
     Offline: "destructive",
-} as const satisfies Record<CameraState, "success" | "warning" | "destructive">;
+    Unknown: "outline",
+} as const satisfies Record<CameraState, "success" | "warning" | "destructive" | "outline">;
 
 export function CameraStateBadge({ state, className }: { state: CameraState; className?: string }) {
     return (

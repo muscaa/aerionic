@@ -6,6 +6,6 @@ export function reportSites(sites: readonly Property[]): ReportSite[] {
     return sites.map(({ id, name, cameras }) => ({
         id,
         name,
-        cameras: cameras.map(({ id, zone }) => ({ id, zone })),
+        cameras: cameras.map(({ id, code, zone }) => ({ id, code, zone })),
     }));
 }
