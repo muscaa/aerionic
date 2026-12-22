@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { apiKey } from "@better-auth/api-key";
 import { admin, captcha, twoFactor } from "better-auth/plugins";
 import { db } from "@server/db";
 import * as schema from "@server/db/schema";
@@ -93,6 +94,13 @@ export const auth = betterAuth({
             roles,
             defaultRole: DEFAULT_ROLE,
             adminRoles: ["admin"],
+        }),
+        // site servers' keys (`@server/agents`): one per site server, made by an admin, sent by its agent in x-api-key.
+        // Only hashes are kept; the key is shown once. Agents call in every minute, hence no rate limit.
+        apiKey({
+            defaultPrefix: "aer_site_",
+            enableMetadata: true,
+            rateLimit: { enabled: false },
         }),
         // Turnstile on sign up, sign in and password reset: the forms send its token in the x-captcha-response header
         ...(envServer.TURNSTILE_SECRET_KEY

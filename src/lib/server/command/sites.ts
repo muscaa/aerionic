@@ -6,7 +6,7 @@ import { and, asc, eq, inArray, max } from "drizzle-orm";
 
 import { db } from "@server/db";
 import { camera, site, siteOwner, user } from "@server/db/schema";
-import { streamStates, type StreamState } from "@server/streams";
+import { agentReports, type AgentReport } from "@server/agents";
 import { hash } from "@shared/random";
 import {
     PROPERTY_KINDS,
@@ -16,6 +16,7 @@ import {
     SITE_STATUSES,
     type Camera,
     type CameraState,
+    type CameraStreams,
     type Property,
     type SiteFormValues,
     type SiteOwner,
@@ -38,8 +39,6 @@ function oneOf<const T extends readonly string[]>(options: T, value: string, fal
 const asKind = (value: string) => oneOf(PROPERTY_KINDS, value, PROPERTY_KINDS[0]);
 const asStatus = (value: string) => oneOf(SITE_STATUSES, value, "paused");
 
-const CAMERA_STATE: Record<StreamState, CameraState> = { online: "Online", offline: "Offline", unknown: "Unknown" };
-
 /** CAM-1: a camera's label, numbered per site. */
 export function cameraCode(number: number) {
     return `CAM-${number}`;
@@ -48,7 +47,7 @@ export function cameraCode(number: number) {
 /** What the recording and connection rows say, from how many cameras are coming through. */
 function connectionSummary(cameras: Camera[]) {
     if (!cameras.length) return { recording: "No cameras connected", connection: "Not connected" };
-    if (cameras.every((c) => c.state === "Unknown")) return { recording: "Not known", connection: "Streaming server not set up" };
+    if (cameras.every((c) => c.state === "Unknown")) return { recording: "Not known", connection: "Site server not reporting" };
     const online = cameras.filter((c) => c.state === "Online").length;
     return {
         recording: `${online} of ${cameras.length} cameras streaming`,
@@ -102,20 +101,31 @@ async function ownersOf(siteIds: string[]) {
     return byId;
 }
 
+/**
+ * A camera's state, as its site's agent last reported it; not known while the agent isn't calling in, or before it has
+ * set the camera up.
+ */
+function cameraState(report: AgentReport | undefined, cameraId: string): CameraState {
+    if (!report?.status.online || !(cameraId in report.cameras)) return "Unknown";
+    return report.cameras[cameraId] ? "Online" : "Offline";
+}
+
 /** The cameras of each site, in the order they were added, with whether their streams are coming through. */
 async function camerasOf(siteIds: string[]) {
     const byId = new Map<string, Camera[]>(siteIds.map((id) => [id, []]));
     if (!siteIds.length) return byId;
 
-    const rows = await db.select().from(camera).where(inArray(camera.siteId, siteIds)).orderBy(asc(camera.number));
-    const states = await streamStates(rows);
+    const [rows, reports] = await Promise.all([
+        db.select().from(camera).where(inArray(camera.siteId, siteIds)).orderBy(asc(camera.number)),
+        agentReports(siteIds),
+    ]);
     for (const row of rows) {
         byId.get(row.siteId)?.push({
             id: row.id,
             code: cameraCode(row.number),
             zone: row.zone,
             model: row.model,
-            state: CAMERA_STATE[states.get(row.id) ?? "unknown"],
+            state: cameraState(reports.get(row.siteId), row.id),
         });
     }
     return byId;
@@ -130,6 +140,13 @@ async function withOwners(rows: SiteRow[]) {
 /** Every site, oldest first, so S-1001 leads. */
 export async function listSites(): Promise<Property[]> {
     return withOwners(await db.select().from(site).orderBy(asc(site.number)));
+}
+
+/** One site by its database id, for work done outside a signed-in request (alarms); undefined if it's gone. */
+export async function getSiteById(id: string): Promise<Property | undefined> {
+    if (!isSiteId(id)) return undefined;
+    const [found] = await withOwners(await db.select().from(site).where(eq(site.id, id)).limit(1));
+    return found;
 }
 
 /** The sites a user owns, oldest first. */
@@ -246,36 +263,43 @@ export async function getCameraRow(id: string) {
 }
 
 /**
- * Each camera's stream address, by camera id, for editing on the site settings page. Only for operators and admins:
+ * Each camera's stream addresses, by camera id, for editing on the site settings page. Only for operators and admins:
  * addresses usually carry the camera's password, so the pages owners see never get them.
  */
-export async function listCameraStreamUrls(siteId: string): Promise<Record<string, string>> {
-    const rows = await db.select({ id: camera.id, streamUrl: camera.streamUrl }).from(camera).where(eq(camera.siteId, siteId));
-    return Object.fromEntries(rows.map((row) => [row.id, row.streamUrl]));
-}
-
-/** The ids of a site's cameras: for taking them off the streaming server before the site goes. */
-export async function listCameraRows(siteId: string) {
-    return db.select({ id: camera.id }).from(camera).where(eq(camera.siteId, siteId));
+export async function listCameraStreamUrls(siteId: string): Promise<Record<string, CameraStreams>> {
+    const rows = await db
+        .select({ id: camera.id, streamUrl: camera.streamUrl, detectStreamUrl: camera.detectStreamUrl })
+        .from(camera)
+        .where(eq(camera.siteId, siteId));
+    return Object.fromEntries(rows.map(({ id, ...streams }) => [id, streams]));
 }
 
 /** Adds a camera, numbered after the site's last one; returns the new row. */
-export async function insertCamera(siteId: string, values: { zone: string; model: string; streamUrl: string }) {
+type CameraValues = { zone: string; model: string } & CameraStreams;
+
+export async function insertCamera(siteId: string, values: CameraValues) {
     return db.transaction(async (tx) => {
         const [{ last }] = await tx.select({ last: max(camera.number) }).from(camera).where(eq(camera.siteId, siteId));
         const [created] = await tx
             .insert(camera)
-            .values({ siteId, number: (last ?? 0) + 1, zone: values.zone, model: values.model || null, streamUrl: values.streamUrl })
+            .values({
+                siteId,
+                number: (last ?? 0) + 1,
+                zone: values.zone,
+                model: values.model || null,
+                streamUrl: values.streamUrl,
+                detectStreamUrl: values.detectStreamUrl,
+            })
             .returning();
         return created;
     });
 }
 
 /** Changes a camera; returns the updated row. */
-export async function updateCamera(id: string, values: { zone: string; model: string; streamUrl: string }) {
+export async function updateCamera(id: string, values: CameraValues) {
     const [updated] = await db
         .update(camera)
-        .set({ zone: values.zone, model: values.model || null, streamUrl: values.streamUrl })
+        .set({ zone: values.zone, model: values.model || null, streamUrl: values.streamUrl, detectStreamUrl: values.detectStreamUrl })
         .where(eq(camera.id, id))
         .returning();
     return updated;

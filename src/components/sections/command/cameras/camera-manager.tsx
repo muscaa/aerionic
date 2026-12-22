@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { CctvIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
 import { addCamera, deleteCamera, updateCamera, type CameraFormState } from "@/actions/cameras";
-import type { Camera } from "@type/command";
+import type { Camera, CameraStreams } from "@type/command";
 import { keepValues } from "@/hooks/keep-values";
 import { TextP } from "@/components/typography";
 import { Button } from "@/components/ui/button";
@@ -38,23 +38,19 @@ interface CameraDialogProps {
     siteId: string;
     /** the camera to edit; adds one without it */
     camera?: Camera;
-    /** the camera's saved stream address, when editing */
-    streamUrl?: string;
+    /** the camera's saved stream addresses, when editing */
+    streams?: CameraStreams;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
 
-/** Where it looks, its model and its RTSP address. */
-function CameraDialog({ siteId, camera, streamUrl, open, onOpenChange }: CameraDialogProps) {
+/** Where it looks, its model and its RTSP addresses. */
+function CameraDialog({ siteId, camera, streams, open, onOpenChange }: CameraDialogProps) {
     const [state, action, isPending] = useActionState(async (previous: unknown, formData: FormData) => {
         const next: CameraFormState = await (camera ? updateCamera : addCamera)(previous, formData);
         if (next.saved) {
             onOpenChange(false);
-            if (next.notStreaming) {
-                toast.warning("Camera saved, but the streaming server didn't take it: live view won't work yet.");
-            } else {
-                toast.success(camera ? "Camera saved." : "Camera added.");
-            }
+            toast.success(camera ? "Camera saved. The site server picks it up in a few seconds." : "Camera added. The site server picks it up in a few seconds.");
         }
         return next;
     }, null);
@@ -98,12 +94,23 @@ function CameraDialog({ siteId, camera, streamUrl, open, onOpenChange }: CameraD
                             name="streamUrl"
                             label="RTSP address"
                             placeholder="rtsp://user:password@192.168.1.20:554/stream1"
-                            defaultValue={streamUrl}
-                            description="From the camera's or recorder's network settings, credentials included."
+                            defaultValue={streams?.streamUrl}
+                            description="The full stream, from the camera's or recorder's network settings, credentials included. Watched live, and what incident clips are cut from."
                             autoComplete="off"
                             spellCheck={false}
                             required
                             errors={errors?.streamUrl?.errors}
+                        />
+                        <TextField
+                            id="camera-detect-stream"
+                            name="detectStreamUrl"
+                            label="Detection stream"
+                            placeholder="Optional: rtsp://user:password@192.168.1.20:554/stream2"
+                            defaultValue={streams?.detectStreamUrl ?? ""}
+                            description="A smaller stream from the same camera for the AI to watch, e.g. a Reolink's _sub. Without it, the AI watches the full stream, which takes much more of the site server."
+                            autoComplete="off"
+                            spellCheck={false}
+                            errors={errors?.detectStreamUrl?.errors}
                         />
                         {state?.error && <FieldError>{state.error}</FieldError>}
                     </FieldGroup>
@@ -153,8 +160,8 @@ export interface CameraManagerProps {
     siteId: string;
     siteName: string;
     cameras: Camera[];
-    /** each camera's stream address, by id, for editing them */
-    streamUrls: Record<string, string>;
+    /** each camera's stream addresses, by id, for editing them */
+    streamUrls: Record<string, CameraStreams>;
 }
 
 /** A site's cameras on its settings page: watching, adding, editing and removing them. */
@@ -224,7 +231,7 @@ export function CameraManager({ siteId, siteName, cameras, streamUrls }: CameraM
                 key={dialog && dialog.kind !== "add" ? dialog.camera.id : "add"}
                 siteId={siteId}
                 camera={dialog?.kind === "edit" ? dialog.camera : undefined}
-                streamUrl={dialog?.kind === "edit" ? streamUrls[dialog.camera.id] : undefined}
+                streams={dialog?.kind === "edit" ? streamUrls[dialog.camera.id] : undefined}
                 open={dialog?.kind === "add" || dialog?.kind === "edit"}
                 onOpenChange={close}
             />

@@ -20,10 +20,19 @@ const schema = z.object({
     CONTACT_INBOX_ADDRESS: orDefault(z.email().optional()),
     /** Turnstile's secret, which checks the captcha's tokens; set together with NEXT_PUBLIC_TURNSTILE_SITE_KEY */
     TURNSTILE_SECRET_KEY: orDefault(z.string().optional()),
-    /** MediaMTX's control API, which the app tells about cameras: "http://localhost:9997"; without it, no live view */
-    MEDIAMTX_API_URL: orDefault(z.url().transform((url) => url.replace(/\/+$/, "")).optional()),
-    /** where browsers reach MediaMTX's WebRTC player: "http://localhost:8889"; set with MEDIAMTX_API_URL */
+    /** where browsers reach the site server's live view (MediaMTX's WebRTC player): "http://192.168.0.150:8889"; without it, no live view */
     MEDIAMTX_WEBRTC_URL: orDefault(z.url().transform((url) => url.replace(/\/+$/, "")).optional()),
+    /**
+     * Object storage for incident evidence (snapshots, clips), S3-compatible: Cloudflare R2's endpoint,
+     * "https://<account id>.r2.cloudflarestorage.com", a private bucket, and a token that can read and write it. Site
+     * agents upload straight to it; without these, incidents still open, with no evidence.
+     */
+    S3_ENDPOINT: orDefault(z.url().transform((url) => url.replace(/\/+$/, "")).optional()),
+    S3_BUCKET: orDefault(z.string().optional()),
+    S3_ACCESS_KEY: orDefault(z.string().optional()),
+    S3_SECRET_KEY: orDefault(z.string().optional()),
+    /** the region requests are signed for: "auto" for R2; a MinIO with a region set wants that one, e.g. "us-east-1" */
+    S3_REGION: orDefault(z.string().default("auto")),
 });
 
 /**

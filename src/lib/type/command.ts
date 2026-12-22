@@ -64,6 +64,9 @@ export const DETERRENCE_REQUESTS = ["Spotlight", "Voice challenge", "Drone siren
 /** Requests handled on the ground. */
 export const SITE_RESPONSE_REQUESTS = ["Site alarm", "Dispatch security", "Call police"] as const;
 
+/** Every request an operator can make about an incident. */
+export const RESPONSE_REQUESTS = [...DETERRENCE_REQUESTS, ...SITE_RESPONSE_REQUESTS] as const;
+
 export type Outcome = (typeof OUTCOMES)[number];
 export type CameraState = (typeof CAMERA_STATES)[number];
 export type SiteStatus = (typeof SITE_STATUSES)[number];
@@ -171,11 +174,31 @@ export interface IncidentEvent {
     detail: string;
 }
 
+/** A camera's stream addresses, for operators and admins editing it; they usually carry the camera's password. */
+export interface CameraStreams {
+    streamUrl: string;
+    /** a smaller stream for the camera AI; null to use the full one */
+    detectStreamUrl: string | null;
+}
+
+/** A site's server and agent, as the site settings page shows it. */
+export interface SiteServerStatus {
+    /** one has been connected (it has a key), whether or not it has called in */
+    connected: boolean;
+    /** it called in within the last few minutes */
+    online: boolean;
+    lastSeenAt: number | null;
+    version: string | null;
+}
+
 export interface Evidence {
     name: string;
     label: string;
-    size: string;
+    /** "1.2 MB"; null when it isn't known */
+    size: string | null;
     kind: "video" | "drone" | "file";
+    /** where to download it; null while it isn't served yet */
+    href: string | null;
 }
 
 export interface Incident {
@@ -200,6 +223,10 @@ export interface Incident {
     evidence: Evidence[];
     /** Raised to walk the workflow, not by a real alarm. */
     test?: boolean;
+    /** where the detection snapshot is shown from, once the site's agent has uploaded it */
+    snapshot: string | null;
+    /** where the clip around the alarm plays from, once uploaded */
+    clip: string | null;
 }
 
 /** Drone requests are acknowledged by flight operations, then the drone is overhead. */
@@ -236,6 +263,10 @@ export interface LiveIncident {
     };
     requests: { kind: ResponseRequest; at: number }[];
     events: IncidentEvent[];
+    /** where the detection snapshot is shown from, once the site's agent has uploaded it */
+    snapshot: string | null;
+    /** where the clip around the alarm plays from, once uploaded */
+    clip: string | null;
 }
 
 export interface IncidentStats {

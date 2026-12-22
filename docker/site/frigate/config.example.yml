@@ -1,0 +1,64 @@
+# Frigate on a site server, on an Intel machine: VAAPI decodes the video, OpenVINO runs detection on the built-in
+# graphics (or the CPU when it can't). Copy to config.yml. Full reference: https://docs.frigate.video/configuration/reference
+#
+# The cameras aren't listed here: the agent writes each of the site's cameras in (cam-<camera id>, reading its streams
+# from MediaMTX) and restarts Frigate. It only touches those cameras' streams, detect size and clip length: zones and
+# masks drawn in Frigate's UI, and everything below, stay as they are.
+
+mqtt:
+  host: 127.0.0.1
+  port: 1883
+
+ffmpeg:
+  hwaccel_args: preset-vaapi
+
+# AUTO: the Intel graphics when OpenVINO can use them, otherwise the CPU. With GPU, a graphics device OpenVINO can't
+# open kills the detector, and Frigate shuts down with it ("Detection appears to have stopped. Exiting Frigate").
+detectors:
+  ov:
+    type: openvino
+    device: AUTO
+
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+# what's tracked, and what makes an alert (the rest are only "detections"); only alerts reach Aerionic
+objects:
+  track:
+    - person
+    - car
+review:
+  alerts:
+    labels:
+      - person
+      - car
+
+# Nothing is kept here for long: the agent uploads each alert's snapshot and clip to Aerionic's storage, then deletes
+# them from Frigate. What's below is only the buffer that covers uploading, and retrying while the internet is down.
+snapshots:
+  enabled: true
+  bounding_box: true
+  retain:
+    default: 1
+record:
+  enabled: true
+  # no continuous or motion recording, only around alerts
+  continuous:
+    days: 0
+  motion:
+    days: 0
+  alerts:
+    retain:
+      days: 1
+  detections:
+    retain:
+      days: 0
+
+# To keep trees or the road from ever alarming: draw zones and masks in Frigate's UI (camera → Masks / Zones), then add
+# review.alerts.required_zones to that camera here, so only objects inside the fence line raise alerts.
+cameras: {}

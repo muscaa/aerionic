@@ -53,3 +53,7 @@ next-env.d.ts
 # workflow engine: local runs in development, and its build output
 .workflow-data
 /src/app/.well-known/workflow
+
+# the site agent, built by `npm run build:agent`, and its local settings
+/dist/
+/agent/.env

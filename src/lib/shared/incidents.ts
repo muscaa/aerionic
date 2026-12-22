@@ -126,7 +126,9 @@ export function incidentEvidencePack(incident: Incident) {
         ...incident.events.map((e) => `  ${formatTimeSeconds(e.at)}  ${e.title} — ${e.detail}`),
         "",
         "RETAINED EVIDENCE",
-        ...incident.evidence.map((e) => `  - ${e.name} (${e.label}, ${e.size})`),
+        ...(incident.evidence.length
+            ? incident.evidence.map((e) => `  - ${e.name} (${[e.label, e.size].filter(Boolean).join(", ")})`)
+            : ["  None kept"]),
         "",
         "Only authorised users can access incident media and reports.",
     ];

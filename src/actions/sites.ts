@@ -7,7 +7,9 @@ import { zfd } from "zod-form-data";
 import { requireSession } from "@server/auth/session";
 import { getSite, getViewer } from "@server/command";
 import { inviteOwners, resolveOwners } from "@server/command/owners";
-import { unpublishCamera } from "@server/streams";
+import { disconnectAgent } from "@server/agents";
+import { siteEvidenceKeys } from "@server/command/incidents";
+import { deleteObjects } from "@server/storage";
 import * as sites from "@server/command/sites";
 import { can, type Permissions } from "@shared/auth";
 import { redirect } from "@shared/routing";
@@ -117,9 +119,9 @@ export async function deleteSite(id: unknown) {
     const result = z.string().refine(sites.isSiteId).safeParse(id);
     if (!result.success || !(await adminFor({ property: ["delete"] }))) return;
 
-    // the streaming server stops pulling the site's cameras before they go with it
-    const cameras = await sites.listCameraRows(result.data);
-    await Promise.all(cameras.map((camera) => unpublishCamera(camera.id)));
+    // its evidence files go from storage first (the rows go with the site), and its server's key stops working
+    await deleteObjects(await siteEvidenceKeys(result.data));
+    await disconnectAgent(result.data);
     await sites.deleteSite(result.data);
     refresh();
     redirect("/command/sites");

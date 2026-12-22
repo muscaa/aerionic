@@ -14,13 +14,13 @@ import type {
     Viewer,
     WorkspaceStats,
 } from "@type/command";
-import { findLive, listLive, resolvedFor } from "./live";
+import { findLive, findResolved, listLive, listResolved } from "./incidents";
 import { listSites, listSitesOwnedBy } from "./sites";
 
 /**
  * Data access for the portal. Who's signed in and their role come from the
- * session, sites from the database (`./sites`); incidents are still the
- * in-memory live store until they get a table. Keep these signatures when
+ * session; sites and incidents from the database (`./sites`, `./incidents`).
+ * Keep these signatures when
  * swapping the implementation so the pages don't need to change.
  */
 
@@ -106,38 +106,31 @@ export async function getSidebarOpen(): Promise<boolean> {
     return store.get("sidebar_state")?.value !== "false";
 }
 
-/** Resolved incidents for one property, newest first. Only this server's session until incidents get a table. */
+/** Resolved incidents for one property, newest first. */
 export async function getIncidents(property: Property): Promise<Incident[]> {
-    return resolvedFor(property.id).sort((a, b) => b.at - a.at);
+    return listResolved([property.id]);
 }
 
 /** Resolved incidents across several properties, newest first. */
 export async function getIncidentsFor(properties: readonly Property[]): Promise<Incident[]> {
-    const lists = await Promise.all(properties.map(getIncidents));
-    return lists.flat().sort((a, b) => b.at - a.at);
+    return listResolved(properties.map((p) => p.id));
 }
 
 /**
- * Looks across every property the viewer can see, not just the selected one,
- * so a link to an incident keeps working after switching property.
+ * A resolved incident at any property the viewer can see, not just the selected
+ * one, so a link to an incident keeps working after switching property.
  */
 export async function getIncident(viewer: Viewer, id: string): Promise<Incident | undefined> {
-    for (const property of await propertiesFor(viewer)) {
-        const incident = (await getIncidents(property)).find((i) => i.id === id);
-        if (incident) return incident;
-    }
-    return undefined;
+    return findResolved(id, (await propertiesFor(viewer)).map((p) => p.id));
 }
 
 /** Incidents still being handled at the viewer's properties, newest first. */
 export async function getLiveIncidents(viewer: Viewer): Promise<LiveIncident[]> {
-    const ids = new Set((await propertiesFor(viewer)).map((p) => p.id));
-    return listLive().filter((i) => ids.has(i.propertyId));
+    return listLive((await propertiesFor(viewer)).map((p) => p.id));
 }
 
 export async function getLiveIncident(viewer: Viewer, id: string): Promise<LiveIncident | undefined> {
-    const incident = findLive(id);
-    return incident && (await getSite(viewer, incident.propertyId)) ? incident : undefined;
+    return findLive(id, (await propertiesFor(viewer)).map((p) => p.id));
 }
 
 export async function getIncidentStats(incidents: readonly Incident[]): Promise<IncidentStats> {

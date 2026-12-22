@@ -58,7 +58,12 @@ Once, outside the VPS:
 2. **GitHub images.** Push to `main` and check the `images` workflow built `aerionic` and `aerionic-backup` (Packages,
    on your profile). If the repository is private, so are the packages: Portainer then needs a registry login
    (Registries → Add → GitHub, with a personal access token that has `read:packages`).
-3. **R2.** One private bucket, `aerionic-backups`, and an API token that can only write to it.
+3. **R2.** Two private buckets, each with its own API token:
+   - `aerionic-backups`, the database dumps: a token that can only write to it (the db stack).
+   - `aerionic-evidence`, incident snapshots and clips, which the site servers upload straight into with links the app
+     signs: a token that can read and write it (the app stack's `S3_*`). Nothing else keeps footage, not the VPS nor the
+     site servers. Optionally, a lifecycle rule deleting objects older than the longest retention you sell, as a
+     backstop to the app's nightly clean-up.
 4. **Cloudflare.**
    - SSL/TLS mode **Full (strict)**: Cloudflare to the VPS over HTTPS, with a real certificate (NPM gets one below).
    - An API token for the certificate: My Profile → API Tokens → "Edit zone DNS" template, the site's zone. NPM uses

@@ -6,16 +6,15 @@ import { z } from "zod";
 import { zfd } from "zod-form-data";
 
 import { auth } from "@server/auth";
-import { getSite, getViewer, PROPERTY_COOKIE } from "@server/command";
-import * as live from "@server/command/live";
+import { getLiveIncident, getSite, getViewer, PROPERTY_COOKIE } from "@server/command";
+import * as incidents from "@server/command/incidents";
 import { can, type Permissions } from "@shared/auth";
 import { redirect } from "@shared/routing";
 import {
     CLASSIFICATIONS,
-    DETERRENCE_REQUESTS,
     INCIDENT_TYPES,
     OUTCOMES,
-    SITE_RESPONSE_REQUESTS,
+    RESPONSE_REQUESTS,
 } from "@type/command";
 
 const COOKIE = {
@@ -32,12 +31,13 @@ function refresh() {
 }
 
 /**
- * The name to record against an action, or nothing when the signed-in user's
- * role doesn't allow it. Signed-out callers are sent to the login page.
+ * The name to record against an action on a live incident, or nothing when the signed-in user's role doesn't allow
+ * it or the incident isn't at a site they can see. Signed-out callers are sent to the login page.
  */
-async function actorFor(permissions: Permissions) {
+async function actorOnLive(permissions: Permissions, id: string) {
     const viewer = await getViewer();
-    return can(viewer, permissions) ? viewer.user.name : null;
+    if (!can(viewer, permissions) || !(await getLiveIncident(viewer, id))) return null;
+    return viewer.user.name;
 }
 
 /**
@@ -108,54 +108,57 @@ export async function reportIncident(_: unknown, formData: FormData) {
     const site = await getSite(viewer, siteId);
     if (!site) return { properties: { site: { errors: ["Choose a site."] } } };
 
-    const incident = live.openIncident({
+    const code = await incidents.openIncident({
         site,
-        cameraId: camera,
+        // "—" when the site has no cameras: the incident is for the whole site
+        cameraId: camera === "—" ? null : camera,
         type,
         description,
         reportedBy: viewer.user.name,
+        assignedTo: viewer.user.name,
         test,
     });
     refresh();
-    redirect(`/command/incidents/${incident.id}`);
+    if (code) redirect(`/command/incidents/${code}`);
 }
 
 export async function classifyIncident(id: unknown, classification: unknown) {
-    const by = await actorFor({ incident: ["respond"] });
     const result = z.object({ id: z.string(), classification: z.enum(CLASSIFICATIONS) })
         .safeParse({ id, classification });
-    if (!by || !result.success) return;
+    if (!result.success) return;
+    const by = await actorOnLive({ incident: ["respond"] }, result.data.id);
+    if (!by) return;
 
-    live.classify(result.data.id, result.data.classification, by);
+    await incidents.classify(result.data.id, result.data.classification, by);
     refresh();
 }
 
 export async function requestDrone(id: unknown) {
-    const by = await actorFor({ incident: ["respond"] });
     const result = z.string().safeParse(id);
-    if (!by || !result.success) return;
+    if (!result.success) return;
+    const by = await actorOnLive({ incident: ["respond"] }, result.data);
+    if (!by) return;
 
-    live.requestDrone(result.data, by);
+    await incidents.requestDrone(result.data, by);
     refresh();
 }
 
 export async function requestResponse(id: unknown, kind: unknown) {
-    const by = await actorFor({ incident: ["respond"] });
-    const result = z.object({
-        id: z.string(),
-        kind: z.enum([...DETERRENCE_REQUESTS, ...SITE_RESPONSE_REQUESTS]),
-    }).safeParse({ id, kind });
-    if (!by || !result.success) return;
+    const result = z.object({ id: z.string(), kind: z.enum(RESPONSE_REQUESTS) }).safeParse({ id, kind });
+    if (!result.success) return;
+    const by = await actorOnLive({ incident: ["respond"] }, result.data.id);
+    if (!by) return;
 
-    // TODO: requests are only logged; nothing is sent to the drone, the site or the police yet.
-    live.requestResponse(result.data.id, result.data.kind, by);
+    await incidents.requestResponse(result.data.id, result.data.kind, by);
     refresh();
 }
 
 const resolveSchema = zfd.formData({
     id: zfd.text(z.string()),
     outcome: zfd.text(z.enum(OUTCOMES, "Choose an outcome.")),
-    note: zfd.text(z.string().optional()),
+    note: zfd.text(z.string().max(2000).optional()),
+    /** the crime or log reference the police gave, when they were called */
+    policeRef: zfd.text(z.string().trim().max(60).optional()),
 });
 
 /** Closes the incident and lands on its finished record. */
@@ -165,10 +168,10 @@ export async function resolveIncident(_: unknown, formData: FormData) {
         return { properties: z.treeifyError(result.error).properties };
     }
 
-    const by = await actorFor({ incident: ["resolve"] });
-    if (!by) return { properties: { outcome: { errors: ["Your account can't resolve incidents."] } } };
+    const by = await actorOnLive({ incident: ["resolve"] }, result.data.id);
+    if (!by) return { properties: { outcome: { errors: ["Your account can't resolve this incident."] } } };
 
-    const record = live.resolve(result.data.id, result.data.outcome, result.data.note ?? "", by);
+    const code = await incidents.resolve(result.data.id, result.data.outcome, result.data.note ?? "", result.data.policeRef ?? "", by);
     refresh();
-    if (record) redirect(`/command/incidents/${record.id}`);
+    if (code) redirect(`/command/incidents/${code}`);
 }

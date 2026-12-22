@@ -1,6 +1,6 @@
 "use client";
 
-import { DroneIcon, VideoIcon } from "lucide-react";
+import { DroneIcon, FilmIcon, ScanEyeIcon, VideoIcon } from "lucide-react";
 
 import type { LiveIncident } from "@type/command";
 import { TextP, TextSpan } from "@/components/typography";
@@ -10,6 +10,7 @@ import { Shot } from "@/components/sections/shared";
 import { droneStageLabel } from "../shared";
 import { CameraPlayer } from "../cameras";
 import { CctvStill } from "./cctv-still";
+import { DetectionSnapshot, IncidentClip } from "./incident-detail";
 
 const STANDBY = {
     idle: "Drone on standby. Request it from the response panel to get an aerial view.",
@@ -36,6 +37,18 @@ export function LiveFeeds({ incident }: { incident: LiveIncident }) {
                     <VideoIcon data-icon="inline-start" />
                     CCTV
                 </TabsTrigger>
+                {incident.snapshot && (
+                    <TabsTrigger value="detection">
+                        <ScanEyeIcon data-icon="inline-start" />
+                        Detection
+                    </TabsTrigger>
+                )}
+                {incident.clip && (
+                    <TabsTrigger value="clip">
+                        <FilmIcon data-icon="inline-start" />
+                        Clip
+                    </TabsTrigger>
+                )}
                 <TabsTrigger value="drone">
                     <DroneIcon data-icon="inline-start" />
                     Drone · {droneStageLabel(drone.stage)}
@@ -61,6 +74,34 @@ export function LiveFeeds({ incident }: { incident: LiveIncident }) {
                     )}
                 </Card>
             </TabsContent>
+
+            {incident.snapshot && (
+                <TabsContent value="detection">
+                    <Card size="sm" className="gap-0 pb-0">
+                        <CardHeader className="border-b border-border-soft">
+                            <CardTitle>What raised the alarm</CardTitle>
+                            <CardAction>
+                                <TextSpan variant="muted-soft" size="label" font="mono1">{incident.reportedBy}</TextSpan>
+                            </CardAction>
+                        </CardHeader>
+                        <DetectionSnapshot src={incident.snapshot} alt={`Detection snapshot from ${incident.cameraId} at the ${incident.zone}`} />
+                    </Card>
+                </TabsContent>
+            )}
+
+            {incident.clip && (
+                <TabsContent value="clip">
+                    <Card size="sm" className="gap-0 pb-0">
+                        <CardHeader className="border-b border-border-soft">
+                            <CardTitle>Around the alarm</CardTitle>
+                            <CardAction>
+                                <TextSpan variant="muted-soft" size="label" font="mono1">{incident.cameraId}</TextSpan>
+                            </CardAction>
+                        </CardHeader>
+                        <IncidentClip src={incident.clip} poster={incident.snapshot} title={`Clip from ${incident.cameraId} at the ${incident.zone}`} />
+                    </Card>
+                </TabsContent>
+            )}
 
             <TabsContent value="drone">
                 <Card size="sm" className="gap-0 pb-0">

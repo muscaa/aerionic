@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { getViewerFor, propertiesFor } from "@server/command";
+import { getAgentStatus } from "@server/agents";
 import { listCameraStreamUrls } from "@server/command/sites";
 import { can } from "@shared/auth";
 import { pageMetadata } from "@shared/seo";
@@ -33,6 +34,7 @@ export default async function Page({ searchParams }: PageProps<"/command/setting
                 canCommission={can(viewer, { property: ["commission"] })}
                 // the page is for operators and admins only (getViewerFor above), who edit the addresses
                 streamUrls={await listCameraStreamUrls(site.id)}
+                server={await getAgentStatus(site.id)}
             />
         </>
     );

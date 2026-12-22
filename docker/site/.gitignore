@@ -1,0 +1,9 @@
+# the agent's key and state
+agent.env
+agent-data/
+# Frigate's buffer of recordings, its database and its own copies
+media/
+frigate/*.db
+frigate/backup*
+frigate/model_cache/
+frigate/config.yml

@@ -63,8 +63,9 @@ export const siteOwnerRelations = relations(siteOwner, ({ one }) => ({
 }));
 
 /**
- * A CCTV camera at a site. Its stream address (RTSP) is pulled by the streaming server (`@server/streams`); it usually
- * has the camera's password in it, so only operators and admins see it, on the site settings page.
+ * A CCTV camera at a site. Its stream addresses (RTSP) are pulled by the site server's streaming server, which the
+ * site's agent sets up (`@server/agents`); they usually have the camera's password in them, so only operators and
+ * admins see them, on the site settings page.
  */
 export const camera = pgTable(
     "camera",
@@ -76,7 +77,10 @@ export const camera = pgTable(
         /** where it looks, e.g. "Main gate" */
         zone: text("zone").notNull(),
         model: text("model"),
+        /** the full stream: watched live, and what incident clips are cut from */
         streamUrl: text("stream_url").notNull(),
+        /** a smaller stream from the same camera for the AI to watch (e.g. a Reolink's _sub); null to use the full one */
+        detectStreamUrl: text("detect_stream_url"),
         ...timestamps(),
     },
     (table) => [unique("camera_site_id_number_unique").on(table.siteId, table.number)],

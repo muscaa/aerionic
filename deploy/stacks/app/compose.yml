@@ -35,6 +35,14 @@ services:
             CONTACT_INBOX_ADDRESS: ${CONTACT_INBOX_ADDRESS:-}
             # set together with the image's NEXT_PUBLIC_TURNSTILE_SITE_KEY
             TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+            # incident evidence, uploaded straight to R2 by the site agents; its own bucket, not the backups'
+            S3_ENDPOINT: ${S3_ENDPOINT:-}
+            S3_BUCKET: ${S3_BUCKET:-}
+            S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+            S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+            S3_REGION: ${S3_REGION:-}
+            # where browsers reach the site servers' live view, until each site has its own tunnel
+            MEDIAMTX_WEBRTC_URL: ${MEDIAMTX_WEBRTC_URL:-}
             # workflow runs are kept in Postgres, so they survive restarts and redeploys (src/instrumentation.ts)
             WORKFLOW_TARGET_WORLD: "@workflow/world-postgres"
         depends_on:
@@ -46,8 +54,7 @@ services:
             timeout: 5s
             retries: 3
             start_period: 30s
-        # only one: the nightly jobs, the demo incidents kept in memory and the workflow worker all expect a single
-        # instance
+        # only one: the nightly jobs and the workflow worker expect a single instance
         networks:
             - aerionic
 

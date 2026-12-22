@@ -1,0 +1,45 @@
+# MediaMTX on a site server: it pulls the cameras' RTSP streams, plays them to browsers over WebRTC (Aerionic's live
+# view), and passes them on to Frigate over RTSP. The agent adds a path per camera stream (cam-<camera id>, and
+# cam-<camera id>-detect for a smaller detect stream) through the control API; nothing is listed here.
+#
+# The API and RTSP only answer on this machine, for the agent and Frigate. NOT FOR PRODUCTION YET: anyone who can reach
+# the WebRTC port and knows a camera's id can watch it (TODO: a tunnel and the app's tokens, MediaMTX's JWT auth).
+# Settings not listed keep MediaMTX's defaults.
+
+logLevel: info
+
+# control API, for the agent only
+api: true
+apiAddress: 127.0.0.1:9997
+
+# the WebRTC player browsers load: the app's MEDIAMTX_WEBRTC_URL points here (port 8889, over https in front)
+webrtc: true
+webrtcAddress: :8889
+webrtcAllowOrigins: ["*"]
+# the video itself goes over UDP on this port
+webrtcLocalUDPAddress: :8189
+
+# RTSP, for Frigate only: it reads the cameras from here instead of opening more connections to the cameras, which
+# only allow a few
+rtsp: true
+rtspAddress: 127.0.0.1:8554
+
+# nothing else: no RTMP, HLS or SRT
+rtmp: false
+hls: false
+srt: false
+
+authInternalUsers:
+  # anyone may watch (live view, Frigate)
+  - user: any
+    pass:
+    ips: []
+    permissions:
+      - action: read
+      - action: playback
+  # only this machine may change the cameras (the agent)
+  - user: any
+    pass:
+    ips: ["127.0.0.1", "::1"]
+    permissions:
+      - action: api

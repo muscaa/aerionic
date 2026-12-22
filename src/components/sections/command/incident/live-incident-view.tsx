@@ -34,7 +34,7 @@ export function LiveIncidentView({ incident, site, now, readOnly }: LiveIncident
             <CommandPageHeader
                 eyebrow={`${incident.id} · ${incident.propertyName}`}
                 title={incident.zone}
-                description={`${incident.type} · ${incident.cameraId} · Assigned to ${incident.assignedTo}`}
+                description={`${incident.type} · ${incident.cameraId} · ${incident.assignedTo ? `Assigned to ${incident.assignedTo}` : "Not assigned yet"}`}
                 actions={(
                     <>
                         {incident.test && <Badge variant="outline" className="h-10">Test</Badge>}

@@ -3,7 +3,7 @@ import { withWorkflow } from "workflow/next";
 
 const nextConfig: NextConfig = {
     agentRules: false,
-    allowedDevOrigins: ["musca.dev", "*.musca.dev"],
+    allowedDevOrigins: ["musca.dev", "*.musca.dev", "192.168.0.100", "192.168.0.150"],
     // a self-contained server.js with only the node_modules it uses, which is what the Dockerfile ships
     output: "standalone",
     // loaded from node_modules at runtime rather than bundled (src/instrumentation.ts): the Postgres world's queue,

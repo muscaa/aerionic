@@ -6,7 +6,7 @@ import { zfd } from "zod-form-data";
 
 import { getSite, getViewer } from "@server/command";
 import * as sites from "@server/command/sites";
-import { ensureCamera, playerUrl, publishCamera, streamingConfigured, unpublishCamera } from "@server/streams";
+import { playerUrl, streamingConfigured } from "@server/streams";
 import { can } from "@shared/auth";
 
 /** Site pages, settings and the owner portal all list cameras. */
@@ -25,33 +25,26 @@ const cameraFields = {
     model: zfd.text(z.string().trim().max(80).optional()).transform((value) => value ?? ""),
 };
 
-const addSchema = zfd.formData({ ...cameraFields, siteId: zfd.text(z.string()), streamUrl: zfd.text(streamUrl) });
-const updateSchema = zfd.formData({ ...cameraFields, id: zfd.text(z.string()), streamUrl: zfd.text(streamUrl) });
+const streamFields = {
+    ...cameraFields,
+    streamUrl: zfd.text(streamUrl),
+    // optional: without it, the AI watches the full stream
+    detectStreamUrl: zfd.text(streamUrl.optional()).transform((value) => value ?? null),
+};
+
+const addSchema = zfd.formData({ ...streamFields, siteId: zfd.text(z.string()) });
+const updateSchema = zfd.formData({ ...streamFields, id: zfd.text(z.string()) });
 
 export interface CameraFormState {
-    properties?: Partial<Record<"zone" | "model" | "streamUrl", { errors: string[] }>>;
+    properties?: Partial<Record<"zone" | "model" | "streamUrl" | "detectStreamUrl", { errors: string[] }>>;
     error?: string;
     saved?: boolean;
-    /** saved, but the streaming server didn't take it: the live view won't work until it does */
-    notStreaming?: boolean;
 }
 
 /** Whether the signed-in user may change cameras at this site; signed-out callers are sent to the login page. */
 async function mayManage(siteId: string) {
     const viewer = await getViewer();
     return can(viewer, { property: ["update"] }) && !!(await getSite(viewer, siteId));
-}
-
-/** Tells the streaming server about a camera; false when it isn't set up or refused it. */
-async function publish(id: string, url: string) {
-    if (!streamingConfigured()) return false;
-    try {
-        await publishCamera(id, url);
-        return true;
-    } catch (error) {
-        console.error(error);
-        return false;
-    }
 }
 
 export async function addCamera(_: unknown, formData: FormData): Promise<CameraFormState> {
@@ -64,10 +57,10 @@ export async function addCamera(_: unknown, formData: FormData): Promise<CameraF
         return { error: "Your account can't change this site's cameras." };
     }
 
-    const created = await sites.insertCamera(siteId, values);
-    const streaming = await publish(created.id, created.streamUrl);
+    // the site's agent hears of it from the database and sets the camera up
+    await sites.insertCamera(siteId, values);
     refresh();
-    return { saved: true, notStreaming: !streaming };
+    return { saved: true };
 }
 
 export async function updateCamera(_: unknown, formData: FormData): Promise<CameraFormState> {
@@ -80,10 +73,9 @@ export async function updateCamera(_: unknown, formData: FormData): Promise<Came
         return { error: "This camera doesn't exist any more." };
     }
 
-    const updated = await sites.updateCamera(existing.id, result.data);
-    const streaming = updated.streamUrl === existing.streamUrl || (await publish(updated.id, updated.streamUrl));
+    await sites.updateCamera(existing.id, result.data);
     refresh();
-    return { saved: true, notStreaming: !streaming };
+    return { saved: true };
 }
 
 export async function deleteCamera(id: unknown) {
@@ -91,15 +83,14 @@ export async function deleteCamera(id: unknown) {
     if (!existing || !(await mayManage(existing.siteId))) return;
 
     await sites.deleteCamera(existing.id);
-    await unpublishCamera(existing.id);
     refresh();
 }
 
 export type StreamResult = { url: string } | { error: string };
 
 /**
- * The player page for a camera's live view, for anyone who can see its site (owners included). Makes sure the
- * streaming server is pulling the camera first: it forgets cameras when it restarts.
+ * The player page for a camera's live view, for anyone who can see its site (owners included). The site's agent keeps
+ * the streaming server pulling the camera.
  */
 export async function prepareStream(cameraId: unknown): Promise<StreamResult> {
     const row = typeof cameraId === "string" ? await sites.getCameraRow(cameraId) : undefined;
@@ -109,13 +100,6 @@ export async function prepareStream(cameraId: unknown): Promise<StreamResult> {
     }
     if (!streamingConfigured()) {
         return { error: "Live view isn't set up yet: the streaming server isn't configured." };
-    }
-
-    try {
-        await ensureCamera(row.id, row.streamUrl);
-    } catch (error) {
-        console.error(`Couldn't prepare camera ${row.id}'s stream:`, error);
-        return { error: "The streaming server isn't answering. Try again in a minute." };
     }
     return { url: playerUrl(row.id) };
 }

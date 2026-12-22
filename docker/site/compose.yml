@@ -1,0 +1,77 @@
+# A site server: everything that runs at a site, on one machine next to its cameras.
+#
+#   MediaMTX   pulls the cameras' streams; plays them to browsers (live view) and passes them on to Frigate
+#   Frigate    the camera AI: tells people and vehicles from leaves and shadows, and keeps a short buffer of recordings
+#   Mosquitto  where Frigate announces its alerts, for the agent
+#   agent      Aerionic's: sets MediaMTX and Frigate up with the site's cameras from the app, sends alarms to it and
+#              uploads their snapshots and clips straight to storage (R2). It only ever connects out.
+#
+# To set one up:
+#   1. cp frigate/config.example.yml frigate/config.yml
+#   2. in Aerionic, the site's settings → Site server → Connect site server; put the two lines it shows in agent.env
+#      (cp agent.env.example agent.env)
+#   3. docker compose up -d
+# Cameras are added in Aerionic, not here: the agent sets them up within seconds.
+#
+# Host networking: MediaMTX reaches the cameras on the LAN and browsers reach its WebRTC (UDP) port, and the rest talk
+# over 127.0.0.1. Development only, still: see mediamtx.yml, and Frigate's port 5000 has no login.
+name: aerionic-site
+
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    network_mode: host
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    network_mode: host
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    network_mode: host
+    depends_on:
+      - mediamtx
+      - mosquitto
+    # frames waiting for detection; about 30 MB per 720p camera, so this covers 10+
+    shm_size: "512mb"
+    devices:
+      # graphics, for video decoding (VAAPI) and detection (OpenVINO). The whole directory, because on a machine with a
+      # second GPU (most gaming laptops) renderD128 can be the Nvidia one and the Intel graphics renderD129
+      - /dev/dri:/dev/dri
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./frigate:/config
+      # the short buffer of alert recordings, until the agent has uploaded the clips (see frigate/config.yml)
+      - ./media:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    restart: unless-stopped
+
+  agent:
+    # the image the "images" workflow builds from main: GITHUB_OWNER (lowercase) and AGENT_VERSION (a commit sha, or
+    # latest) in a .env next to this file. From a checkout of the repository instead, `docker compose up -d --build`
+    # builds it from the code here.
+    image: ghcr.io/${GITHUB_OWNER:-local}/aerionic-agent:${AGENT_VERSION:-latest}
+    build:
+      context: ../..
+      dockerfile: agent/Dockerfile
+    network_mode: host
+    depends_on:
+      - mediamtx
+      - frigate
+    env_file: agent.env
+    environment:
+      FRIGATE_CONFIG_FILE: /frigate/config.yml
+    volumes:
+      # it writes the cameras into Frigate's config
+      - ./frigate:/frigate
+      - ./agent-data:/data
+    restart: unless-stopped

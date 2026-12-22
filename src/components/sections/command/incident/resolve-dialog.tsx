@@ -24,7 +24,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { FieldShell } from "@/components/sections/shared";
+import { FieldShell, TextField } from "@/components/sections/shared";
 
 /** The likeliest outcome given how the event was reviewed. */
 function suggest(classification: Classification | null): Outcome {
@@ -76,6 +76,15 @@ export function ResolveDialog({ incidentId, classification }: ResolveDialogProps
                         <FieldShell id="resolve-note" label="Operator note" description="Optional — what closed the incident.">
                             <Textarea id="resolve-note" name="note" className="min-h-24" />
                         </FieldShell>
+                        <TextField
+                            id="resolve-police"
+                            name="policeRef"
+                            label="Police reference"
+                            description="If the police were called: the crime or log number they gave."
+                            maxLength={60}
+                            autoComplete="off"
+                            errors={errors?.policeRef?.errors}
+                        />
                     </FieldGroup>
                     <DialogFooter className="mt-8">
                         <Button type="submit" disabled={isPending}>

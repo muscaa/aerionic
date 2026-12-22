@@ -1,4 +1,4 @@
-# Builds the app's image and the database backup's, and pushes them to GitHub's registry, tagged with the commit's
+# Builds the app's image, the database backup's and the site agent's, and pushes them to GitHub's registry, tagged with the commit's
 # sha (what the app stack's APP_VERSION names) and `latest`. Releasing is then changing APP_VERSION in Portainer.
 #
 # The app's NEXT_PUBLIC_* values are written into its code by `next build`, so they come from the repository's
@@ -26,6 +26,10 @@ jobs:
                       context: .
                     - image: aerionic-backup
                       context: docker/backup
+                    # runs on the sites' servers (docker/site), not the VPS
+                    - image: aerionic-agent
+                      context: .
+                      file: agent/Dockerfile
         steps:
             - uses: actions/checkout@v7
 
@@ -48,12 +52,15 @@ jobs:
             - uses: docker/build-push-action@v7
               with:
                   context: ${{ matrix.context }}
+                  # the context's own Dockerfile unless the image names another
+                  file: ${{ matrix.file || format('{0}/Dockerfile', matrix.context) }}
                   push: true
                   tags: ${{ steps.meta.outputs.tags }}
                   labels: ${{ steps.meta.outputs.labels }}
-                  # only the app's Dockerfile declares them; the backup's ignores build args it doesn't know
+                  # each Dockerfile declares the ones it uses and ignores the rest
                   build-args: |
                       NEXT_PUBLIC_URL=${{ vars.NEXT_PUBLIC_URL }}
                       NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+                      AGENT_VERSION=${{ github.sha }}
                   cache-from: type=gha,scope=${{ matrix.image }}
                   cache-to: type=gha,mode=max,scope=${{ matrix.image }}

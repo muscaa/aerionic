@@ -5,7 +5,7 @@ import { InfoIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { saveSiteSettings } from "@/actions/sites";
-import type { Property, SiteStatus } from "@type/command";
+import type { CameraStreams, Property, SiteServerStatus, SiteStatus } from "@type/command";
 import { TextP } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { DescriptionList, FieldRow, FieldShell, TextField } from "@/components/sections/shared";
 import { CameraManager } from "../cameras";
+import { SiteServerCard } from "./site-server-card";
 
 const COVERAGE = [
     { value: "incident", label: "Whole active incident" },
@@ -71,12 +72,14 @@ export interface SiteSettingsFormProps {
     site: Property;
     /** admins commission and pause sites; for operators the status is shown, not changed */
     canCommission: boolean;
-    /** each camera's stream address, by id, for editing them */
-    streamUrls: Record<string, string>;
+    /** each camera's stream addresses, by id, for editing them */
+    streamUrls: Record<string, CameraStreams>;
+    /** the site's server and agent */
+    server: SiteServerStatus;
 }
 
 /** One site's configuration: status and cover, CCTV evidence, response routing, cameras, access. */
-export function SiteSettingsForm({ site, canCommission, streamUrls }: SiteSettingsFormProps) {
+export function SiteSettingsForm({ site, canCommission, streamUrls, server }: SiteSettingsFormProps) {
     // a save refreshes the page, which starts this form over (see the settings page); the toast outlives it
     const [state, action, isPending] = useActionState(async (previous: unknown, formData: FormData) => {
         const next = await saveSiteSettings(previous, formData);
@@ -184,6 +187,8 @@ export function SiteSettingsForm({ site, canCommission, streamUrls }: SiteSettin
                 </form>
 
                 <CameraManager siteId={site.id} siteName={site.name} cameras={site.cameras} streamUrls={streamUrls} />
+
+                <SiteServerCard siteId={site.id} status={server} canManage={canCommission} />
 
                 <Card size="sm">
                     <CardHeader className="border-b border-border-soft">

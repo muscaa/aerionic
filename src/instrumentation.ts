@@ -1,5 +1,5 @@
 /**
- * Runs once when the server starts (Next's startup hook; the only one it has). Only for the workflow engine: when
+ * Runs once when the server starts (Next's startup hook; the only one it has). Sets up the workflow engine: when
  * WORKFLOW_TARGET_WORLD says Postgres (the app stack sets it), runs are kept in the database so they survive restarts,
  * and its worker, started here, picks them up from there. It also starts the nightly jobs at 3:00, the server's time
  * (UTC in the container). Without the variable, in development, the engine keeps its runs in .workflow-data/ and
@@ -7,6 +7,7 @@
  */
 export async function register() {
     if (process.env.NEXT_RUNTIME !== "nodejs") return;
+
     if (process.env.WORKFLOW_TARGET_WORLD !== "@workflow/world-postgres") return;
 
     // imported by name, not by the engine at runtime, so the build traces it into the standalone output;
