@@ -41,9 +41,12 @@ services:
     # frames waiting for detection; about 30 MB per 720p camera, so this covers 10+
     shm_size: "512mb"
     devices:
-      # graphics, for video decoding (VAAPI) and detection (OpenVINO). The whole directory, because on a machine with a
-      # second GPU (most gaming laptops) renderD128 can be the Nvidia one and the Intel graphics renderD129
-      - /dev/dri:/dev/dri
+      # the Intel graphics only, for video decoding (VAAPI) and detection (OpenVINO), as renderD128 inside, where
+      # Frigate looks. On a machine with a second GPU (most gaming laptops) the Intel one may be renderD129 on the
+      # host: check with `for d in /sys/class/drm/renderD*; do echo "$d $(cat $d/device/vendor)"; done` (0x8086 is
+      # Intel) and set INTEL_RENDER_NODE in .env. Don't pass the whole of /dev/dri: Frigate probes every GPU it sees at
+      # start-up, and hangs on an Nvidia one without its drivers.
+      - ${INTEL_RENDER_NODE:-/dev/dri/renderD128}:/dev/dri/renderD128
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ./frigate:/config

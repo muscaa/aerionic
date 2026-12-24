@@ -12,6 +12,11 @@ mqtt:
 ffmpeg:
   hwaccel_args: preset-vaapi
 
+# Frigate's built-in go2rtc: MediaMTX already has port 8554 on this machine (host networking)
+go2rtc:
+  rtsp:
+    listen: "127.0.0.1:8564"
+
 # AUTO: the Intel graphics when OpenVINO can use them, otherwise the CPU. With GPU, a graphics device OpenVINO can't
 # open kills the detector, and Frigate shuts down with it ("Detection appears to have stopped. Exiting Frigate").
 detectors:

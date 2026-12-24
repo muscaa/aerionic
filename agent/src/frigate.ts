@@ -29,23 +29,35 @@ async function api(path: string, init?: RequestInit & { timeout?: number }) {
     return fetch(`${env.FRIGATE_API_URL}${path}`, { ...init, signal: AbortSignal.timeout(init?.timeout ?? 10_000) });
 }
 
+/** Streams whose resolution couldn't be read, so each failure is reported once, not every half minute. */
+const unreadable = new Set<string>();
+
 /** The stream's resolution, from ffprobe (in the agent's image); remembered per source. Null while it can't be read. */
 async function resolution(name: string, source: string) {
     const known = state.resolutions[source];
     if (known) return known;
+    const url = `${env.MEDIAMTX_RTSP_URL}/${name}`;
+    const fail = (why: string) => {
+        if (!unreadable.has(name)) console.error(`[frigate] ${name} isn't added to Frigate yet: can't read its stream at ${url} (${why}); trying again every 30 s`);
+        unreadable.add(name);
+        return null;
+    };
     try {
         const { stdout } = await run(
             "ffprobe",
-            ["-v", "error", "-rtsp_transport", "tcp", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", `${env.MEDIAMTX_RTSP_URL}/${name}`],
+            ["-v", "error", "-rtsp_transport", "tcp", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", url],
             { timeout: 15_000 },
         );
         const [stream] = (JSON.parse(stdout) as { streams?: { width?: number; height?: number }[] }).streams ?? [];
-        if (!stream?.width || !stream.height) return null;
+        if (!stream?.width || !stream.height) return fail("no video in it");
         state.resolutions[source] = { width: stream.width, height: stream.height };
         save();
+        unreadable.delete(name);
+        console.log(`[frigate] ${name} is ${stream.width}x${stream.height}`);
         return state.resolutions[source];
-    } catch {
-        return null;
+    } catch (error) {
+        const { code, stderr, message } = error as { code?: string; stderr?: string; message?: string };
+        return fail(code === "ENOENT" ? "ffprobe isn't installed" : (stderr || message || String(error)).trim().split("\n").at(-1) ?? "unknown");
     }
 }
 
