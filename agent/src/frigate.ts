@@ -1,6 +1,6 @@
 /**
  * The site's Frigate: the camera AI. The agent writes the cameras into its config (each `cam-<id>`, reading its streams
- * from MediaMTX) and leaves the rest alone: the detector, objects, and the zones and masks drawn in Frigate's own UI
+ * from MediaMTX, with detection on) and leaves the rest alone: the detector, objects, and the zones and masks drawn in Frigate's own UI
  * stay as they are. Snapshots and clips are fetched from its internal API to be uploaded, then deleted from it.
  */
 import { execFile } from "node:child_process";
@@ -98,6 +98,8 @@ async function withCameras(text: string, config: AgentConfig) {
               ]
             : [{ path: `${env.MEDIAMTX_RTSP_URL}/${name}`, roles: ["detect", "record"] }];
         setIn(doc, ["cameras", name, "ffmpeg", "inputs"], inputs);
+        // Frigate leaves detection off unless it's turned on: without it there are no alerts
+        setIn(doc, ["cameras", name, "detect", "enabled"], true);
         setIn(doc, ["cameras", name, "detect", "width"], size.width);
         setIn(doc, ["cameras", name, "detect", "height"], size.height);
         setIn(doc, ["cameras", name, "record", "alerts", "pre_capture"], pre);

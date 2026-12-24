@@ -32,6 +32,11 @@ model:
   path: /openvino-model/ssdlite_mobilenet_v2.xml
   labelmap_path: /openvino-model/coco_91cl_bkgr.txt
 
+# the AI watching the cameras: Frigate leaves it off unless it's turned on (the agent also turns it on for each camera)
+detect:
+  enabled: true
+  fps: 5
+
 # what's tracked, and what makes an alert (the rest are only "detections"); only alerts reach Aerionic
 objects:
   track:
