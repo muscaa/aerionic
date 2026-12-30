@@ -1,10 +1,15 @@
 /**
- * Changes to a site's setup, as the database announces them: triggers on the camera, site and site_agent tables
- * (drizzle/0006_site_agent_notify.sql) NOTIFY channel "site_agent" with the site's id. One connection per server
- * process LISTENs, and passes each notice on to whoever subscribed to that site: the agents' open event streams.
+ * Changes to a site's setup, passed on to its agent through Postgres: the code that changes a site's cameras, clip
+ * timings or agent calls `announceSiteChange`, a NOTIFY on channel "site_agent" with the site's id. One connection per
+ * server process LISTENs, and passes each notice on to whoever subscribed to that site: the agents' open event streams.
+ *
+ * Only those calls announce anything: a change made another way (by hand in the database, drizzle studio) reaches the
+ * agent the next time its stream reconnects, when it fetches its config anyway.
  */
 import { EventEmitter } from "node:events";
+import { sql } from "drizzle-orm";
 import pg from "pg";
+import { db } from "@server/db";
 import { envServer } from "@server/env";
 
 const CHANNEL = "site_agent";
@@ -64,4 +69,16 @@ export function onSiteChange(siteId: string, onChange: () => void) {
         events.off(siteId, onChange);
         events.off("*", onChange);
     };
+}
+
+/**
+ * Tells the site's agent its setup changed, so it fetches its config again. Never fails the change it follows: the
+ * change is already saved, and the agent catches up when it reconnects.
+ */
+export async function announceSiteChange(siteId: string) {
+    try {
+        await db.execute(sql`select pg_notify(${CHANNEL}, ${siteId})`);
+    } catch (error) {
+        console.error(`[agents] couldn't tell site ${siteId}'s agent about a change:`, error);
+    }
 }

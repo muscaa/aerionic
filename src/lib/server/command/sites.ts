@@ -7,6 +7,7 @@ import { and, asc, eq, inArray, max } from "drizzle-orm";
 import { db } from "@server/db";
 import { camera, site, siteOwner, user } from "@server/db/schema";
 import { agentReports, type AgentReport } from "@server/agents";
+import { announceSiteChange } from "@server/agents/notify";
 import { hash } from "@shared/random";
 import {
     PROPERTY_KINDS,
@@ -238,6 +239,8 @@ export async function updateSiteSettings(id: string, values: SiteOperations, sta
         })
         .where(eq(site.id, id))
         .returning({ id: site.id });
+    // its agent uses the clip timings
+    if (updated.length > 0) await announceSiteChange(id);
     return updated.length > 0;
 }
 
@@ -278,7 +281,7 @@ export async function listCameraStreamUrls(siteId: string): Promise<Record<strin
 type CameraValues = { zone: string; model: string } & CameraStreams;
 
 export async function insertCamera(siteId: string, values: CameraValues) {
-    return db.transaction(async (tx) => {
+    const created = await db.transaction(async (tx) => {
         const [{ last }] = await tx.select({ last: max(camera.number) }).from(camera).where(eq(camera.siteId, siteId));
         const [created] = await tx
             .insert(camera)
@@ -293,6 +296,8 @@ export async function insertCamera(siteId: string, values: CameraValues) {
             .returning();
         return created;
     });
+    await announceSiteChange(siteId);
+    return created;
 }
 
 /** Changes a camera; returns the updated row. */
@@ -302,10 +307,12 @@ export async function updateCamera(id: string, values: CameraValues) {
         .set({ zone: values.zone, model: values.model || null, streamUrl: values.streamUrl, detectStreamUrl: values.detectStreamUrl })
         .where(eq(camera.id, id))
         .returning();
+    if (updated) await announceSiteChange(updated.siteId);
     return updated;
 }
 
 export async function deleteCamera(id: string) {
-    const deleted = await db.delete(camera).where(eq(camera.id, id)).returning({ id: camera.id });
-    return deleted.length > 0;
+    const [deleted] = await db.delete(camera).where(eq(camera.id, id)).returning({ siteId: camera.siteId });
+    if (deleted) await announceSiteChange(deleted.siteId);
+    return deleted !== undefined;
 }

@@ -8,48 +8,6 @@
       "when": 1795989738154,
       "tag": "0000_rapid_solo",
       "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797457157989,
-      "tag": "0001_sites",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797459219734,
-      "tag": "0002_site_settings",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1797460161993,
-      "tag": "0003_cameras",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1797795065450,
-      "tag": "0004_incidents",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1797968866938,
-      "tag": "0005_site_agents",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1797968880845,
-      "tag": "0006_site_agent_notify",
-      "breakpoints": true
     }
   ]
 }

@@ -47,6 +47,8 @@ export const siteOwner = pgTable(
         createdAt: instant("created_at").defaultNow().notNull(),
     },
     (table) => [
+        // `drizzle:push` drops and re-adds this on every run, harmlessly: drizzle-kit 0.31 reads a composite key's
+        // columns back from Postgres out of order, so it never matches
         primaryKey({ columns: [table.siteId, table.userId] }),
         index("site_owner_user_id_idx").on(table.userId),
     ],

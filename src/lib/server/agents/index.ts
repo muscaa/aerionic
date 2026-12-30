@@ -12,6 +12,7 @@ import { db } from "@server/db";
 import { apikey, camera, site, siteAgent } from "@server/db/schema";
 import { AGENT_KEY_HEADER, type AgentConfig, type Heartbeat } from "@shared/agent";
 import { cameraCode, siteCode } from "@server/command/sites";
+import { announceSiteChange } from "@server/agents/notify";
 import type { SiteServerStatus } from "@type/command";
 
 /** An agent that hasn't called in for this long counts as offline: it reports every minute. */
@@ -52,13 +53,17 @@ export async function connectAgent(siteId: string, userId: string) {
         if (previous) await tx.delete(apikey).where(eq(apikey.id, previous.apiKeyId));
         await tx.insert(siteAgent).values({ siteId, apiKeyId: created.id, createdBy: userId });
     });
+    // the replaced agent's open stream closes
+    await announceSiteChange(siteId);
     return created.key;
 }
 
 /** Disconnects the site's server: its key stops working and its event stream closes. */
 export async function disconnectAgent(siteId: string) {
     const [current] = await db.select({ apiKeyId: siteAgent.apiKeyId }).from(siteAgent).where(eq(siteAgent.siteId, siteId)).limit(1);
-    if (current) await db.delete(apikey).where(eq(apikey.id, current.apiKeyId));
+    if (!current) return;
+    await db.delete(apikey).where(eq(apikey.id, current.apiKeyId));
+    await announceSiteChange(siteId);
 }
 
 function statusOf(row: { lastSeenAt: Date | null; version: string | null } | undefined, now = Date.now()): AgentStatus {

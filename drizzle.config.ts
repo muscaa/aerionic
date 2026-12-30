@@ -3,7 +3,7 @@ import { defineConfig } from "drizzle-kit";
 import { envServer } from "@server/env";
 
 export default defineConfig({
-    // committed: `npm run drizzle:migrate` applies them
+    // production's migrations, one per release (see server/migrate.ts); development uses `npm run drizzle:push`
     out: "./drizzle",
     schema: "./src/lib/server/db/schema",
     dialect: "postgresql",

@@ -142,17 +142,22 @@ Push to `main`, wait for the `images` workflow, then in Portainer set the app st
 full sha and update the stack with "Re-pull image". `migrate` applies the new migrations, then the app restarts.
 Rolling back is setting the previous sha, as long as no migration in between removed something it needs.
 
-Schema changes, in development:
+Schema changes. Migrations are for production only, one per release; while developing, the database just follows
+the schema:
 
 ```sh
-# change src/lib/server/db/schema, then
-npm run drizzle:generate   # writes drizzle/NNNN_*.sql; read it, commit it with the change
-npm run drizzle:migrate    # applies it, and the workflow engine's tables, to your development database
+# in development: change src/lib/server/db/schema, then
+npm run drizzle:push       # brings your development database in line with it
+
+# releasing: on the way to main, once for everything since the last release
+npm run drizzle:generate   # writes drizzle/NNNN_*.sql against the last release's snapshot; read it, commit it
 ```
 
-`drizzle:push` stays for quick experiments only; anything going to production needs a generated migration. A
-development database made with `drizzle:push` before there were migrations needs `npm run drizzle:baseline` once, so
-`drizzle:migrate` doesn't try to create its tables again.
+`drizzle:generate` compares the schema with the snapshot of the last migration in `drizzle/meta`, not with a database,
+so the release's migration covers every change since then, however many times the schema changed in between. When it
+asks whether a column was renamed or replaced, its answer decides whether production keeps that column's data. The
+database has nothing drizzle doesn't know about (no functions or triggers), so push and the migrations make the same
+database.
 
 ## Workflows
 
