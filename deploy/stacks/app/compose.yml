@@ -1,5 +1,5 @@
 # The site. `migrate` brings the database up to date first, then the app starts. Deployed from Portainer (Repository,
-# deploy/stacks/app/compose.yml); a release is changing APP_VERSION.
+# deploy/stacks/app/compose.yml); a release is changing APP_VERSION to its version.
 #
 # The stack's variables reach the containers through `environment:` below, each one naming a variable Portainer
 # substitutes. Portainer only makes a stack's variables available for substitution; it writes no file beside this

@@ -1,5 +1,10 @@
-# Builds the app's image and the database backup's, and pushes them to GitHub's registry, tagged with the commit's
-# sha (what the app stack's APP_VERSION names) and `latest`. Releasing is then changing APP_VERSION in Portainer.
+# Builds the app's image and the database backup's when a release is published on GitHub (Releases → Draft a new
+# release, from main), and pushes them to GitHub's registry tagged with its version: release v1.2.0 makes
+# aerionic:1.2.0 and aerionic-backup:1.2.0, and moves `latest` to them. A pre-release (v1.3.0-rc.1) gets only its own
+# tag. Releasing to the VPS is then setting APP_VERSION to that version in Portainer.
+#
+# "Run workflow" (Actions → images) builds an existing release again, e.g. after changing one of the variables below;
+# that leaves `latest` where it is.
 #
 # The app's NEXT_PUBLIC_* values are written into its code by `next build`, so they come from the repository's
 # Actions variables (Settings → Secrets and variables → Actions → Variables tab): NEXT_PUBLIC_URL (required, e.g.
@@ -7,14 +12,20 @@
 name: images
 
 on:
-    push:
-        # the production branch
-        branches: [main]
+    release:
+        types: [published]
     workflow_dispatch:
+        inputs:
+            tag:
+                description: The release to build again (its tag, e.g. v1.2.0)
+                required: true
 
 permissions:
     contents: read
     packages: write
+
+env:
+    TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
 jobs:
     build:
@@ -28,6 +39,22 @@ jobs:
                       context: docker/backup
         steps:
             - uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.TAG }}
+                  # all of it, to check the release is on main
+                  fetch-depth: 0
+
+            # GitHub's release form tags the default branch (develop) unless its Target is changed
+            - name: Check the release
+              run: |
+                  if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+                      echo "::error::$TAG isn't a version: name the release's tag like v1.2.0 (or v1.3.0-rc.1)"
+                      exit 1
+                  fi
+                  if ! git merge-base --is-ancestor HEAD origin/main; then
+                      echo "::error::$TAG isn't on main: delete the release and its tag, and make it again with main as its Target"
+                      exit 1
+                  fi
 
             - uses: docker/setup-buildx-action@v4
 
@@ -41,9 +68,11 @@ jobs:
               uses: docker/metadata-action@v6
               with:
                   images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+                  # 1.2.0 from v1.2.0, and `latest` for a release that isn't a pre-release
                   tags: |
-                      type=sha,format=long,prefix=
-                      type=raw,value=latest
+                      type=semver,pattern={{version}},value=${{ env.TAG }}
+                  flavor: |
+                      latest=${{ github.event_name == 'release' && 'auto' || 'false' }}
 
             - uses: docker/build-push-action@v7
               with:

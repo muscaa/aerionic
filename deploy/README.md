@@ -53,10 +53,10 @@ Once, outside the VPS:
    - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: Turnstile's site key; leave it out for no captcha. Set it together with the
      app stack's `TURNSTILE_SECRET_KEY`.
 
-   Changing either takes a new build: re-run the `images` workflow (Actions → images → Run workflow) and release the
-   new sha.
-2. **GitHub images.** Push to `main` and check the `images` workflow built `aerionic` and `aerionic-backup` (Packages,
-   on your profile). If the repository is private, so are the packages: Portainer then needs a registry login
+   Changing either takes a new build: run the `images` workflow again for the release (Actions → images → Run
+   workflow, with its tag), then "Re-pull image" in Portainer.
+2. **GitHub images.** Publish a release from `main` (see Releasing, below) and check the `images` workflow built
+   `aerionic` and `aerionic-backup` (Packages, on your profile). If the repository is private, so are the packages: Portainer then needs a registry login
    (Registries → Add → GitHub, with a personal access token that has `read:packages`).
 3. **R2.** Two private buckets, each with its own API token:
    - `aerionic-backups`, the database dumps: a token that can only write to it (the db stack).
@@ -103,7 +103,7 @@ root with the password from netcup's welcome email.
    `deploy/stacks/<name>/compose.yml`, then the stack's variables from the password manager (Advanced mode lets you
    paste them all at once). Turn on GitOps updates if you want a push to `main` to redeploy them.
    1. `db`, then restore the database, if there's one to restore (below).
-   2. `app`, with `APP_VERSION` set to the commit to run (its full sha, as tagged by the `images` workflow).
+   2. `app`, with `APP_VERSION` set to the release to run (its version, e.g. `1.2.0`).
    3. `edge`, then set it up (next step).
    4. `ops`, then in Uptime Kuma: monitors for `http://aerionic:3000/api/health` and `https://<domain>`, a "Push"
       monitor for the backups (its url is the db stack's `BACKUP_HEARTBEAT_URL`), and a notification channel.
@@ -138,9 +138,12 @@ root with the password from netcup's welcome email.
 
 ## Releasing
 
-Push to `main`, wait for the `images` workflow, then in Portainer set the app stack's `APP_VERSION` to the new commit's
-full sha and update the stack with "Re-pull image". `migrate` applies the new migrations, then the app restarts.
-Rolling back is setting the previous sha, as long as no migration in between removed something it needs.
+Merge to `main`, then on GitHub: Releases → Draft a new release, a new tag like `v1.2.0`, **Target `main`** (the
+form picks the default branch, `develop`; the workflow refuses a release that isn't on `main`), Publish. The `images`
+workflow builds `aerionic:1.2.0` and `aerionic-backup:1.2.0` and moves `latest` to them; a pre-release
+(`v1.3.0-rc.1`) gets only its own tag. Then in Portainer set the app stack's `APP_VERSION` to `1.2.0` and update the
+stack with "Re-pull image". `migrate` applies the new migrations, then the app restarts. Rolling back is setting the
+previous version, as long as no migration in between removed something it needs.
 
 Schema changes. Migrations are for production only, one per release; while developing, the database just follows
 the schema:
