@@ -5,8 +5,8 @@ import { id, instant, timestamps } from "./columns";
 import { site } from "./sites";
 
 /**
- * A site server: the machine at a site running the streaming server, the camera AI and Aerionic's agent
- * (`agent/`), which connects out to the app with its API key (Better Auth's API key plugin; the key's row goes with
+ * A site server: the machine at a site running the streaming server, the camera AI and Aerionic's agent (the
+ * aerionic-agent repository), which connects out to the app with its API key (Better Auth's API key plugin; the key's row goes with
  * it). One per site.
  */
 export const siteAgent = pgTable("site_agent", {

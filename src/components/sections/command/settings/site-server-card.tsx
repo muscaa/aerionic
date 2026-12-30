@@ -40,7 +40,7 @@ function KeyDialog({ env, onClose }: { env: string; onClose: () => void }) {
                 <DialogHeader>
                     <DialogTitle>Site server key</DialogTitle>
                     <DialogDescription>
-                        Put these in the site server&apos;s agent settings (docker/site/agent.env), then start it. This is the
+                        Put these in the site server&apos;s agent settings (agent.env), then start it. This is the
                         only time the key is shown: if it&apos;s lost, replace it.
                     </DialogDescription>
                 </DialogHeader>

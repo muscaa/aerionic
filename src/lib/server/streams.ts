@@ -1,6 +1,6 @@
 /**
  * Live camera view, through the site server's MediaMTX (https://github.com/bluenviron/mediamtx), which turns each
- * camera's RTSP stream into WebRTC for browsers. The site's agent (`agent/`) sets its cameras up, as `cam-<camera id>`;
+ * camera's RTSP stream into WebRTC for browsers. The site's agent (aerionic-agent) sets its cameras up, as `cam-<camera id>`;
  * the app only says where browsers find the player.
  *
  * For now it's one address for every site, and anyone who can reach it and knows a camera's id (a random UUID) can

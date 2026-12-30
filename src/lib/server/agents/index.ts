@@ -1,7 +1,7 @@
 /**
- * Site servers and their agents (`agent/`, see `@shared/agent` for what they say to the app). An admin connects a
- * site server from the site's settings: that makes it an API key (Better Auth's API key plugin, hashed; shown once),
- * which the agent sends with every call. The agent keeps its site's streaming server and camera AI set up, and sends
+ * Site servers and their agents (the aerionic-agent repository; `@shared/agent` is what they say to the app). An
+ * admin connects a site server from the site's settings: that makes it an API key (Better Auth's API key plugin,
+ * hashed; shown once), which the agent sends with every call. The agent keeps its site's streaming server and camera AI set up, and sends
  * alarms and evidence; the app never calls it.
  */
 import { createHash } from "node:crypto";

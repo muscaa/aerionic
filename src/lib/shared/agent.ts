@@ -1,6 +1,12 @@
 /**
- * What the app and a site's agent (`agent/`) say to each other, checked on both sides with these schemas. The agent
- * only ever calls the app, with its key in `x-api-key`:
+ * What the app and a site's agent say to each other, checked on both sides with these schemas.
+ *
+ * KEEP THE TWO COPIES THE SAME: this file is in both repositories, at the same path (aerionic and aerionic-agent,
+ * src/lib/shared/agent.ts). Change it in one, copy it to the other; `npm run check:protocol` in aerionic-agent diffs
+ * them. Agents at sites update later than the app, so only add to it: a field an older agent doesn't send has to be
+ * optional here, and nothing an older agent reads can be renamed or removed.
+ *
+ * The agent only ever calls the app, with its key in `x-api-key`:
  *
  * - GET  /api/agent/config          the site's cameras and settings (`agentConfig`)
  * - GET  /api/agent/events          a server-sent event stream: `config` whenever that changes, and once on connecting
